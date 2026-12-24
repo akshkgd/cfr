@@ -207,9 +207,8 @@ h1, h2 { -webkit-text-stroke:0.006em var(--bg); }
 .journey.years li:last-child { background:var(--tone); }
 @media (min-width:768px) { .journey.years { grid-template-columns:repeat(6, 1fr); } }
 
-/* पूरे page की एक भाषा: चौकोर कोने, #252525 की लाइनें, एक accent, Cal Sans के title और number */
+/* पूरे page की एक भाषा: चौकोर कोने, #252525 की लाइनें, एक accent, Cal Sans के title, Satoshi के number */
 .btn { border-radius:0; }
-.stat .value, .card .result, .total dd { font-family:"Cal Sans", var(--display); font-weight:400; letter-spacing:-0.01em; }
 
 /* हीरो: कोई border नहीं। stats वाला ही 5:3 column, और नीले ठोस खानों में code review */
 .hero { display:grid; gap:56px; padding-top:48px; }
