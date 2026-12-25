@@ -1,12 +1,14 @@
 ---
 // bento: mentorship कैसे चलती है। roadmap सिर्फ़ नमूना है, असली data नहीं
-// Placement बॉक्स की पट्टी: public/companies/<नाम>.svg
-const companies = ['swiggy', 'razorpay', 'amex', 'cred', 'flipkart'];
-// 3 लोग testimonials से (नौकरी में हैं), 3 नए चेहरे feedback sheet से
-const people = [
-  '/stories/pruthiviraj-asula-avatar.webp', '/students/akhila-cheryala.webp', '/students/arpan-samuel-topno.webp',
-  '/students/prakhar-rastogi.webp', '/feedback/dharshinibalasundaram.jpg', '/feedback/somenath-pal-64b18566.jpg',
-];
+// Onboarding की call: student बोल रही है, mentor सुन रहे हैं
+const seats = [{ name: 'Mentor', clip: 'ashish-call' }, { name: 'Student', clip: 'student-call', talking: true }];
+// Placement बॉक्स: students की list ऊपर सरकती है; बीच में जो रुके वह बारी-बारी से 2 में से एक mentor से जुड़ता है
+const mentors = [1, 2].map((n) => `/mentors/mentor-${n}.webp?v=3`);
+const students = ['/students/akhila-cheryala.webp', '/students/arpan-samuel-topno.webp', '/stories/esha-gunjekar-avatar.webp', '/stories/pruthiviraj-asula-avatar.webp', '/stories/laxmi-priya-avatar.webp', '/stories/arpit-khare-avatar.webp', '/feedback/manjiripund.jpg', '/feedback/bhagvendra-singh.jpg'];
+// बीच से कितनी जगह दूर: 0 = बीच में, -1 = एक ऊपर (नीचे script में भी यही)
+const away = (i: number, now: number, n: number) => ((i - now + n + n / 2) % n) - n / 2;
+// 252px ऊँचे नक्शे में बीच वाला student 126 पर, mentors 72 और 180 पर
+const links = [72, 180].map((to) => `M0 126C50 126 50 ${to} 100 ${to}`);
 // referral box का card stack: students के अपने शब्द (feedback sheet से)। इनमें referral का दावा नहीं है
 const notes = [
   { id: 'ashish-mehta', name: 'Ashish Mehta', quote: ['Mentor Ashish Shukla really made', 'complex concepts easy', 'for me to learn…'] },
@@ -29,10 +31,13 @@ const stops = [
   </div>
   <ol class="bento">
     <li class="cell onboard">
-      <div class="talk" aria-hidden="true">
-        <figure class="mentor"><picture><source srcset="/faces/ashish-call-still.webp?v=2" media="(prefers-reduced-motion:reduce)" /><img src="/faces/ashish-call.webp?v=2" alt="" width="80" height="80" loading="lazy" /></picture><figcaption>Mentor</figcaption></figure>
-        <div class="wave">{Array.from({ length: 9 }, (_, i) => <i />)}</div>
-        <figure class="student"><picture><source srcset="/faces/student-call-still.webp?v=2" media="(prefers-reduced-motion:reduce)" /><img src="/faces/student-call.webp?v=2" alt="" width="80" height="80" loading="lazy" /></picture><figcaption>Student</figcaption></figure>
+      <div class="seats" aria-hidden="true">
+        {seats.map((p) => (
+          <figure class:list={{ talking: p.talking }}>
+            <picture><source srcset={`/faces/${p.clip}-still.webp?v=2`} media="(prefers-reduced-motion:reduce)" /><img src={`/faces/${p.clip}.webp?v=2`} alt="" width="92" height="92" loading="lazy" /></picture>
+            <figcaption>{p.name}{p.talking && <span class="wave">{Array.from({ length: 4 }, () => <i />)}</span>}</figcaption>
+          </figure>
+        ))}
       </div>
       <div class="copy">
         <h3>Onboarding <span>on a 1-on-1 call</span></h3>
@@ -63,15 +68,20 @@ const stops = [
     </li>
 
     <li class="cell wide prep">
-      <div class="tray" aria-hidden="true">
-        {companies.map((c) => <span class="tile"><img src={`/companies/${c}.svg`} alt="" width="20" height="20" /></span>)}
-      </div>
       <div class="copy">
         <h3>Placement assistance <span>and interview prep</span></h3>
-        <p>Mock interviews with detailed feedback, so you make your mistakes here, not in the real interview.</p>
+        <p>Mock interviews with a mentor and detailed feedback, so you make your mistakes here, not in the real interview.</p>
       </div>
-      <div class="people" aria-hidden="true">
-        {people.map((src) => <img src={src} alt="" width="64" height="64" loading="lazy" />)}
+      <div class="match" aria-hidden="true">
+        <p class="ends"><span>Students</span><span>Mentors</span></p>
+        <div class="map">
+          <div class="reel">{students.map((src, i) => <img src={src} alt="" width="60" height="60" style={`--away:${away(i, 0, students.length)}`} class:list={{ on: i === 0, far: Math.abs(away(i, 0, students.length)) > 2 }} />)}</div>
+          <div class="links">
+            <svg viewBox="0 0 100 252" preserveAspectRatio="none">{links.map((d) => <path d={d} />)}</svg>
+            {links.map((d, i) => <svg class:list={['live', { on: i === 0 }]} viewBox="0 0 100 252" preserveAspectRatio="none"><path d={d} /><path class="signal" d={d} /></svg>)}
+          </div>
+          <div class="mentors">{mentors.map((src, i) => <img class:list={{ on: i === 0 }} src={src} alt="" width="76" height="76" loading="lazy" />)}</div>
+        </div>
       </div>
     </li>
 
@@ -109,9 +119,6 @@ const stops = [
       ...all('.flag').map((el) => animate(el, {
         transform: ['skewY(0deg) scaleX(1)', 'skewY(-6deg) scaleX(.95)', 'skewY(0deg) scaleX(1)', 'skewY(5deg) scaleX(.96)', 'skewY(0deg) scaleX(1)'],
       }, { ...loop, duration: 4, ease: 'easeInOut' })),
-      ...all('.people img').map((el, i) => animate(el, {
-        transform: ['rotate(0deg) scale(1)', 'rotate(-5deg) scale(1.1)', 'rotate(-5deg) scale(1.1)', 'rotate(0deg) scale(1)', 'rotate(0deg) scale(1)'],
-      }, { ...loop, duration: 12, delay: i * 2, times: [0, 0.05, 0.13, 0.18, 1], ease: 'easeInOut' })),
     ];
     // card stack: हर 3.5 सेकंड में सबसे पीछे वाला card आगे आता है, बाकी एक-एक कदम पीछे
     const cards = all('.note');
@@ -124,12 +131,38 @@ const stops = [
         animate(el, { transform: [from.transform, to.transform], opacity: [from.opacity, to.opacity] }, { duration: 0.8, ease: [0.22, 1, 0.36, 1], opacity: { duration: 0.1 } }); // opacity तेज़, ताकि दो cards का text आपस में न मिले
       });
     };
+    // mapping: हर 3.2 सेकंड में line सिमटती है, list एक कदम ऊपर सरकती है, और बीच में आया student दूसरे mentor से जुड़ता है
+    const reel = all('.reel img'), live = all('.live'), guides = all('.mentors img');
+    const signals = [...how.querySelectorAll<SVGPathElement>('.signal')], gap = how.querySelector<HTMLElement>('.links')!;
+    let now = 0, matchTimer = 0;
+    // pulse सिर्फ़ student से mentor की तरफ़ जाती है, वापस नहीं आती; पहुँचते ही mentor रोशन होता है
+    const send = (m: number, delay: number) => {
+      const length = Math.hypot(gap.clientWidth, 54) * 1.1;
+      animate(signals[m], { strokeDashoffset: ['26px', `${-length}px`] }, { duration: 0.8, delay, ease: 'easeInOut' });
+    };
+    const match = () => {
+      const last = now % 2, n = reel.length;
+      now++;
+      animate(live[last], { clipPath: ['inset(0% 0% 0% 0%)', 'inset(0% 0% 0% 100%)'] }, { duration: 0.4, ease: 'easeIn' });
+      animate(live[1 - last], { clipPath: ['inset(0% 100% 0% 0%)', 'inset(0% 0% 0% 0%)'] }, { duration: 0.5, delay: 0.95, ease: [0.22, 1, 0.36, 1] });
+      send(1 - last, 1.3);
+      reel.forEach((el, i) => {
+        const away = ((i - (now % n) + n + n / 2) % n) - n / 2;
+        el.style.setProperty('--away', String(away));
+        el.classList.toggle('on', away === 0);
+        el.classList.toggle('far', Math.abs(away) > 2);
+      });
+      guides.forEach((el, i) => el.classList.toggle('on', i !== last));
+    };
     let timer = 0;
     // section दिखे तभी चले
     new IntersectionObserver(([e]) => {
       running.forEach((a) => (e.isIntersecting ? a.play() : a.pause()));
       clearInterval(timer);
-      if (e.isIntersecting) timer = window.setInterval(shuffle, 3500);
+      clearInterval(matchTimer);
+      if (!e.isIntersecting) return;
+      timer = window.setInterval(shuffle, 3500);
+      matchTimer = window.setInterval(match, 3200);
     }).observe(how);
   }
 </script>
@@ -154,21 +187,18 @@ const stops = [
   h3 span, .tracks-line span { display:block; color:var(--faint); }
   .copy p { max-width:320px; margin-top:8px; font-size:15px; }
   svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-  .tile { display:grid; place-items:center; flex:none; width:36px; height:36px; border:1px solid var(--line); background:var(--bg); color:var(--text); }
 
-  /* Onboarding: असली clips। student बोल रही है, इसलिए दो shade का पारदर्शी घेरा उसी पर है */
-  .onboard { gap:16px; }
+  /* Onboarding: call पर बैठे दो बराबर लोग। clips छोटी हैं (असल में ~86px), इसलिए इससे बड़ा न करें */
+  .onboard { gap:24px; }
   .onboard .copy { margin-top:auto; }
   .onboard .copy p { max-width:360px; }
-  .talk { display:flex; gap:18px; }
-  .talk figure { text-align:center; }
-  .talk img { display:block; width:80px; height:80px; border-radius:50%; object-fit:cover; outline:2px solid var(--line); outline-offset:-2px; }
-  /* 7px = घेरे की मोटाई, ताकि बीच की लहर घेरे और mentor की फोटो के ठीक बीच रहे */
-  .student { margin-left:7px; }
-  .talk .student img { outline:0; box-shadow:0 0 0 3px rgb(255 255 255 / .34), 0 0 0 7px rgb(255 255 255 / .13); }
-  .talk figcaption { display:block; margin-top:12px; color:var(--faint); font-size:12px; line-height:16px; }
-  .wave { display:flex; align-items:center; gap:3px; height:80px; }
-  .wave i { width:2px; height:20px; background:var(--faint); transform:scaleY(.4); }
+  .seats { display:flex; gap:24px; }
+  .seats img { display:block; width:92px; height:92px; border-radius:50%; object-fit:cover; }
+  .seats figcaption { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:12px; color:var(--faint); font-size:13px; line-height:16px; }
+  /* जो बोल रहा है: नाम के साथ आवाज़ की लहर */
+  .talking figcaption { color:var(--text); }
+  .wave { display:flex; align-items:center; gap:2px; height:12px; }
+  .wave i { width:2px; height:12px; background:currentColor; transform:scaleY(.4); }
 
   /* Curriculum: सीढ़ी जैसा रास्ता */
   .road { position:relative; width:100%; max-width:270px; margin:12px auto 20px; overflow:visible; }
@@ -186,12 +216,26 @@ const stops = [
   .tracks-line { position:relative; margin-top:auto; color:var(--text); font-size:17px; font-weight:500; line-height:1.4; }
   .tracks-line span { font-size:14px; font-weight:400; }
 
-  /* Placement: company logos, और लोग */
-  .tray { display:flex; gap:8px; }
-  .tray img { width:20px; height:20px; object-fit:contain; }
-  .prep .copy { margin-top:28px; }
-  .people { display:grid; grid-template-columns:repeat(6, minmax(0, 48px)); gap:10px; margin-top:24px; }
-  .people img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; }
+  /* Placement: students से mentors की mapping */
+  .match { order:-1; margin-bottom:28px; }
+  .prep .copy { margin-top:auto; }
+  .ends { display:flex; justify-content:space-between; margin-bottom:24px; color:var(--faint); font-size:13px; line-height:20px; }
+  .map { display:flex; height:252px; }
+  /* students की list: बीच वाला पूरा, बाकी छोटे और धुंधले, किनारों पर कटते हुए */
+  .reel { position:relative; flex:none; width:64px; overflow:hidden; -webkit-mask-image:linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image:linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+  .reel img { position:absolute; top:94px; left:0; width:64px; height:64px; border-radius:50%; object-fit:cover; opacity:.55; transform:translateY(calc(var(--away) * 54px + clamp(-1, var(--away), 1) * 10px)) scale(.6875); transition:transform .8s cubic-bezier(.22,1,.36,1) .3s, opacity .5s .3s; }
+  .reel .on { opacity:1; transform:none; }
+  .reel .far { opacity:0; }
+  .mentors { display:flex; flex-direction:column; flex:none; justify-content:center; gap:32px; }
+  .mentors img { display:block; width:76px; height:76px; border-radius:50%; object-fit:cover; opacity:.4; transition:opacity .5s; }
+  .mentors .on { opacity:1; transition-delay:1.9s; }
+  .links { position:relative; flex:1; margin-inline:8px; }
+  .links svg { position:absolute; inset:0; width:100%; height:100%; }
+  .links path { stroke:var(--outline); stroke-width:1.2; stroke-dasharray:2 6; vector-effect:non-scaling-stroke; }
+  .live { clip-path:inset(0% 100% 0% 0%); }
+  .live.on { clip-path:inset(0% 0% 0% 0%); }
+  .links .live path { stroke:#8a8a8a; stroke-width:1.5; stroke-dasharray:none; }
+  .links .live .signal { stroke:var(--text); stroke-width:3; stroke-dasharray:24px 600px; stroke-dashoffset:26px; }
 
   /* Referrals: एक के पीछे एक रखे cards */
   .stack-notes { display:grid; margin-top:auto; padding-top:32px; }
@@ -201,7 +245,9 @@ const stops = [
   .note blockquote { margin-top:10px; color:var(--muted); font-size:14px; line-height:1.7; }
   mark { padding:2px 6px; background:var(--ghost-hover); color:var(--text); }
 
-  @media (min-width:700px) and (max-width:1023px) { .bento { grid-template-columns:1fr 1fr; } .talk { margin-block:auto; } }
+  /* छोटा laptop: बाईं तरफ़ का text पतला, ताकि mapping को जगह मिले */
+  @media (min-width:1024px) and (max-width:1279px) { .prep .copy, .prep .copy p { max-width:215px; } .prep .match { width:calc(100% - 295px); } }
+  @media (min-width:700px) and (max-width:1023px) { .bento { grid-template-columns:1fr 1fr; } .seats { margin-block:auto; } }
   @media (min-width:1024px) {
     #how { padding-top:144px; }
     .middle { margin-bottom:72px; }
@@ -212,8 +258,8 @@ const stops = [
     .road { position:absolute; top:28px; right:0; width:280px; max-width:none; margin:0; }
     .plan .copy p { max-width:270px; }
     h3 { font-size:var(--h3-cell); }
-    .prep .copy { margin-top:auto; }
     .prep .copy p { max-width:270px; }
-    .people { position:absolute; right:28px; bottom:28px; grid-template-columns:repeat(3, 48px); gap:12px; margin:0; }
+    /* बाईं तरफ़ text 270px का है, mapping बची हुई जगह में */
+    .match { position:absolute; inset:28px 28px 28px auto; display:flex; flex-direction:column; justify-content:space-between; width:min(270px, 100% - 350px); margin:0; }
   }
 </style>
