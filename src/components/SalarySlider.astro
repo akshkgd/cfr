@@ -1,0 +1,152 @@
+---
+// testimonials के नीचे: अभी की salary slider से चुनो, अनुमानित नया package दिखता है
+import PixelButton from './PixelButton.astro';
+import { APPLY_URL } from '../data/site';
+import { hikeFor, packageFor } from '../data/hike';
+
+const MIN = 2, MAX = 30, START = 6; // LPA
+const [low, high] = packageFor(START).map((v) => v.toFixed(1));
+const hike = hikeFor(START);
+---
+
+<section class="wrap block" id="salary">
+  <div class="top">
+    <h2>How much can we help you grow?</h2>
+    <p class="lead">Set your current salary and see what your next package could look like.</p>
+  </div>
+
+  <div class="calc">
+    <div class="now">
+      <label for="ctc">Your current annual CTC</label>
+      <p class="amount" aria-hidden="true">₹<span data-now>{START}</span> LPA</p>
+    </div>
+
+    <div class="bar" style={`--p:${(START - MIN) / (MAX - MIN)}`}>
+      <span class="fill"></span><span class="grip"></span>
+      <input id="ctc" type="range" min={MIN} max={MAX} step="0.5" value={START} aria-valuetext={`${START} lakh rupees per year`} autocomplete="off" />
+    </div>
+    <p class="ends" aria-hidden="true"><span>₹{MIN} LPA</span><span>₹{MAX} LPA</span></p>
+
+    <div class="next">
+      <div>
+        <p class="what">Your expected new package</p>
+        <p class="sum" aria-hidden="true"><span>₹<span data-from>{low}</span></span> <i>to</i> <span>₹<span data-to>{high}</span> LPA</span></p>
+        <output class="sr" for="ctc">₹{low} to ₹{high} lakh per year</output>
+      </div>
+      <PixelButton href={APPLY_URL}>Apply for mentorship <span aria-hidden="true">→</span></PixelButton>
+    </div>
+    <p class="note">An estimate based on a <span data-hike>{hike[0]}% to {hike[1]}%</span> hike, not a guarantee. Your actual offer depends on your skills, experience and interviews.</p>
+  </div>
+</section>
+
+<script>
+  import { hikeFor, packageFor } from '../data/hike';
+
+  const calc = document.querySelector<HTMLElement>('.calc');
+  if (calc) {
+    const bar = calc.querySelector<HTMLElement>('.bar')!;
+    const input = calc.querySelector('input')!;
+    const say = calc.querySelector('output')!;
+    const [now, from, to, hike] = ['now', 'from', 'to', 'hike'].map((k) => calc.querySelector<HTMLElement>(`[data-${k}]`)!);
+    const min = Number(input.min), max = Number(input.max);
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const GRIP = 14; // पट्टी के दोनों सिरों पर handle की जगह, CSS जैसी
+    let shown = input.valueAsNumber, [low, high] = packageFor(shown), frame = 0, last = 0, sayLater = 0;
+
+    // पट्टी और दोनों रकम चुनी हुई value की ओर नरमी से बढ़ती हैं
+    const paint = () => {
+      bar.style.setProperty('--p', String((shown - min) / (max - min)));
+      from.textContent = low.toFixed(1);
+      to.textContent = high.toFixed(1);
+    };
+    const tick = (t: number) => {
+      const goal = input.valueAsNumber;
+      const [goalLow, goalHigh] = packageFor(goal);
+      const ease = 1 - Math.exp(-Math.min(t - last, 50) / 70);
+      shown += (goal - shown) * ease;
+      low += (goalLow - low) * ease;
+      high += (goalHigh - high) * ease;
+      last = t;
+      const done = still.matches || Math.max(Math.abs(goal - shown), Math.abs(goalLow - low), Math.abs(goalHigh - high)) < 0.01;
+      if (done) [shown, low, high] = [goal, goalLow, goalHigh];
+      paint();
+      frame = done ? 0 : requestAnimationFrame(tick);
+    };
+    const update = () => {
+      const v = input.valueAsNumber;
+      const [a, b] = packageFor(v);
+      now.textContent = String(v);
+      hike.textContent = hikeFor(v).join('% to ') + '%';
+      input.setAttribute('aria-valuetext', `${v} lakh rupees per year`);
+      clearTimeout(sayLater);
+      sayLater = window.setTimeout(() => { say.textContent = `₹${a.toFixed(1)} to ₹${b.toFixed(1)} lakh per year`; }, 400);
+      if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    };
+    input.addEventListener('input', update);
+    input.addEventListener('keydown', () => bar.classList.remove('touched')); // focus का घेरा सिर्फ़ keyboard पर
+    input.addEventListener('blur', () => bar.classList.remove('touched'));
+
+    // पट्टी पर कहीं भी दबाओ या खींचो (iPhone पर native slider सिर्फ़ handle से चलता है)
+    const pick = (e: PointerEvent) => {
+      const r = bar.getBoundingClientRect();
+      const p = (e.clientX - r.left - GRIP / 2) / (r.width - GRIP);
+      input.valueAsNumber = min + Math.min(1, Math.max(0, p)) * (max - min);
+      update();
+    };
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      bar.setPointerCapture(e.pointerId);
+      bar.classList.add('held', 'touched');
+      input.focus({ preventScroll: true });
+      if (e.pointerType === 'mouse') pick(e); // उँगली पर खींचने या उठाने तक रुको, ताकि scroll से value न बदले
+    });
+    bar.addEventListener('pointermove', (e) => { if (bar.classList.contains('held')) pick(e); });
+    bar.addEventListener('pointerup', (e) => { if (bar.classList.contains('held')) pick(e); bar.classList.remove('held'); });
+    for (const end of ['pointercancel', 'lostpointercapture']) bar.addEventListener(end, () => bar.classList.remove('held'));
+    bar.addEventListener('mousedown', (e) => e.preventDefault()); // focus input पर ही रहे
+
+    // browser ने back करने पर पुरानी value लौटाई हो तो
+    if (input.valueAsNumber !== shown || now.textContent !== input.value) update();
+  }
+</script>
+
+<style>
+  #salary { padding-top:104px; }
+  .top { margin-bottom:40px; text-align:center; }
+  h2 { font-family:"Source Serif 4 Variable", Georgia, serif; font-size:34px; font-weight:400; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+  .top .lead { margin-top:8px; text-wrap:balance; }
+
+  .calc { max-width:760px; margin-inline:auto; font-variant-numeric:tabular-nums; }
+  .now { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 16px; }
+  label, .what { font-size:16px; color:var(--muted); }
+  .amount { font-size:20px; font-weight:500; letter-spacing:-.02em; color:var(--text); }
+
+  /* hero के बटन जैसे pixel: 3px का खाना + 1px की जगह */
+  .bar { --x:calc(7px + var(--p) * (100% - 14px)); position:relative; height:56px; margin-top:16px; border:1px solid var(--line); background:#1c1c1c; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+  .bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 3px, #000 3px 4px), repeating-linear-gradient(0deg, transparent 0 3px, #000 3px 4px); pointer-events:none; }
+  .fill { position:absolute; inset:0 auto 0 0; width:var(--x); background:linear-gradient(90deg, #5a2410, #ee622a); }
+  .grip { position:absolute; z-index:1; top:50%; left:var(--x); width:6px; height:32px; margin:-16px 0 0 -3px; background:#fff; box-shadow:0 0 0 4px #000; transition:transform .2s cubic-bezier(.2, .8, .2, 1); pointer-events:none; }
+  .bar:hover .grip { transform:scaleY(1.2); }
+  .bar.held { cursor:grabbing; }
+  .bar.held .grip { transform:scale(1.35, 1.45); }
+  .bar input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; pointer-events:none; }
+  .bar:not(.touched):has(:focus-visible) { outline:2px solid var(--text); outline-offset:3px; }
+  .ends { display:flex; justify-content:space-between; margin-top:8px; font-size:14px; color:var(--faint); }
+
+  .next { display:grid; justify-items:center; gap:28px; margin-top:48px; text-align:center; }
+  .sum { margin-top:8px; font-size:28px; font-weight:500; line-height:1.15; letter-spacing:-.035em; color:var(--text); }
+  .sum > span { white-space:nowrap; }
+  .sum i { font-style:normal; font-size:.6em; font-weight:400; letter-spacing:0; color:var(--faint); }
+  .note { max-width:480px; margin:24px auto 0; text-align:center; font-size:14px; color:var(--faint); text-wrap:balance; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+  @media (min-width:768px) {
+    .sum { font-size:34px; }
+  }
+  @media (min-width:1024px) {
+    #salary { padding-top:144px; }
+    .top { margin-bottom:48px; }
+    h2 { font-size:var(--h2); }
+  }
+  @media (prefers-reduced-motion:reduce) { .grip { transition:none; } }
+</style>

@@ -1,268 +1,81 @@
 ---
 import '@fontsource/cal-sans';
+import '@fontsource-variable/source-serif-4/opsz.css'; // serif headings
 import '../styles/global.css';
+import HowItWorks from '../components/HowItWorks.astro';
+import Mentorships from '../components/Mentorships.astro';
+import PixelButton from '../components/PixelButton.astro';
+import SalarySlider from '../components/SalarySlider.astro';
+import { APPLY_URL, LOGIN_URL, EMAIL, feedback, stories, faqs } from '../data/site';
 
-const APPLY_URL = '#'; // TODO: असली apply / enquiry लिंक
-const CALLBACK_URL = '#'; // TODO: callback form का लिंक
-const WHATSAPP_URL = '#'; // TODO: https://wa.me/<number>
-const LOGIN_URL = '#'; // TODO: असली login लिंक
-
-// TODO: हर track के "Know more" के लिए डिटेल पेज का लिंक (more)
-const programs = [
-  { id: 'frontend', name: 'Frontend Mentorship', more: '#', text: 'Build interfaces you can explain and defend in an interview, and understand why a screen is built a certain way.',
-    who: ['Students who want their first frontend role', 'Frontend developers aiming for a better role or a higher salary', 'Developers who know the basics and want to get strong in JavaScript and React'] },
-  { id: 'backend', name: 'Backend Mentorship', more: '#', text: 'Design APIs and services that hold up in production, and talk through trade-offs with confidence.',
-    who: ['Students who want to start as a backend developer', 'Frontend developers moving to backend or full stack', 'Backend developers preparing for system design interviews'] },
-  { id: 'genai', name: 'GenAI Mentorship', more: '#', text: 'Add language model features to real products.',
-    who: ['Developers who want to build AI features into real products', 'Working engineers moving towards GenAI roles', 'Students who can already code and want to work with LLMs'] },
-];
-
-// TODO: असली आँकड़े आने तक 00 और sample ग्राफ़ हैं
-const stats = {
-  students: { value: '000', note: 'students mentored (number coming soon)' },
-  hike: { value: '76%', note: 'average salary hike', min: '40%', max: '100%' },
-  mocks: { value: '000', note: 'mock interviews taken (number coming soon)' },
-  review: { value: '0 days', note: 'from onboarding call to first review (coming soon)' },
-};
-const bars = [28, 34, 37, 37, 44, 47, 50, 59, 66, 69, 91, 100]; // sample
-const months = ['', 'Dec', '', 'Feb', '', 'Apr', '', 'Jun', '', 'Aug', '', 'Oct'];
-// learning hours: अनुमान। इस साल के 2,127.5 घंटे × 6 साल = 12,765, उससे नीचे गोल किया है
-// TODO: हर साल के असली घंटे मिलें तो वही दिखाएँ
-const years = [2021, 2022, 2023, 2024, 2025, 2026];
-
-const feedback = [
-  {"name": "Prateek Jangid", "role": "Marketing Strategist & Content Writer", "id": "prateekcareer", "quote": "I was impressed by his ability to break down complex concepts in web development and make them easily understandable."},
-  {"name": "Manjiri Pund", "role": "Frontend Developer", "id": "manjiripund", "quote": "Initially I didn't had any clue about CSS , i started with a complete blank mind but after attending all the 5 days live session I am able to do lots of stuff like creating a clone of website like instagram , LinkedIn"},
-  {"name": "Darsh Parikh", "role": "Full Stack Developer", "id": "darshparikh11", "quote": "Ashish sir's teaching style made each 1-hour session impactful and never felt monotonous."},
-  {"name": "Bhagvendra Singh Parihar", "role": "Backend Engineer at Funngro", "id": "bhagvendra-singh", "quote": "I have achieved this certificate after the completion of one month Web development course and also achieved much more knowledge and now feeling much confident. Thanks to Ashish Shukla Sir for guiding and supporting me throughout the course."},
-  {"name": "Somenath Pal", "role": "UI Developer at Legalkart", "id": "somenath-pal-64b18566", "quote": "These programs strengthened my foundation in CSS/UI development and enhanced my understanding of Generative AI tools, helping me code smarter, debug efficiently, and improve overall productivity."},
-  {"name": "Kshitij Nimje", "role": "System Engineer at Tata Consultancy Services", "id": "kshitijsde57", "quote": "I'm beyond grateful to shout out a HUGE thank you to Ashish Shukla for making my web development learning experience an absolute breeze! your guidance and unwavering support have been instrumental in my progress."},
-  {"name": "Lochan", "role": "iOS Developer at Practice Buzz", "id": "lochanchugh", "quote": "I attended a web development bootcamp in the hope of brushing up the basics, but I feel lucky to have gotten to know Ashish Shukla sir and really liked his way of teaching."},
-  {"name": "Dharshini Balasundaram", "role": "Test Engineer at CGI", "id": "dharshinibalasundaram", "quote": "He made complex topics feel accessible and engaging. … Your mentorship made this learning experience exceptional."},
-  {"name": "SAI KUSHAL R", "role": "Student at UVCE", "id": "saikushal594", "quote": "It's been an insightful experience that added both structure and creativity to my frontend development skills. Big thanks to Codekaro and Ashish Shukla for this well-structured learning opportunity."},
-  {"name": "Dipankar Paul", "role": "Frontend Developer", "id": "iamdipankarpaul", "quote": "Huge thanks to mentor Ashish Shukla for his simple yet impactful teaching style. … If you're looking to level up your web development skills, I highly recommend Codekaro's bootcamps."},
-  {"name": "K Sai Deepak", "role": "B.Tech CSE Student", "id": "k-sai-deepak-6126a0338", "quote": "The sessions helped me understand CSS in a much easier and shorter way."},
-];
-
-// ashishshukla.dev/portfolio/courses/backend से। video में वीडियो का लिंक डालते ही कार्ड चलने लगेगा
-const stories = [
-  { name: 'Arpit Khare', role: 'Fullstack Engineer', photo: 'arpit-khare-avatar', thumb: 'arpit-khare', alt: 'Video story of Arpit Khare', video: '' },
-  { name: 'Pruthiviraj Asula', role: 'Senior Consultant at Accenture', photo: 'pruthiviraj-asula-avatar', from: 'Angular Developer', to: 'Senior Consultant', headline: '91% hike', companies: [{ name: 'LTIMindtree' }, { name: 'Accenture' }], text: 'Four and a half years at one company, then a move up to Senior Consultant.' },
-  { name: 'Esha Gunjekar', role: 'Intern at Barclays', photo: 'esha-gunjekar-avatar', thumb: 'esha-gunjekar', alt: 'How Esha Gunjekar cracked her Barclays internship', video: '' },
-  { name: 'Laxmi Priya', role: 'Product Specialist at Freshworks', photo: 'laxmi-priya-avatar', from: 'System Support Engineer', to: 'Product Specialist', headline: '80% hike', text: 'From a support desk to a product role.', companies: [{ name: 'Infosys' }, { name: 'Freshworks' }] },
-];
-
-// हीरो का code review: सिर्फ़ उदाहरण, किसी असली student की बात नहीं
-const reviewCode = [
-  'function Search() {',
-  "  const [text, setText] = useState('');",
-  '',
-  '  useEffect(() => {',
-  '    fetch(`/api/search?q=${text}`);',
-  '  }, [text]);',
-];
-const reviewLine = 4; // जिस लाइन पर mentor ने टिप्पणी की
-
-// ऊपर दिखने वाले 9 कार्ड, लैपटॉप पर हर कॉलम में 3 (कॉलम-दर-कॉलम क्रम)
-const order = [
-  'Esha Gunjekar', 'Laxmi Priya', 'Prateek Jangid',
-  'Pruthiviraj Asula', 'Somenath Pal', 'Darsh Parikh',
-  'Dharshini Balasundaram', 'Lochan', 'Arpit Khare',
-];
 const all: any[] = [...stories, ...feedback];
-const top = order.map((name) => all.find((c) => c.name === name));
-const rest = all.filter((c) => !order.includes(c.name));
+// हीरो के badge में दिखने वाले 5 students (testimonials में से)
+const faces = ['manjiripund', 'iamdipankarpaul', 'lochanchugh', 'saikushal594', 'bhagvendra-singh'];
+// testimonial carousel का क्रम। वीडियो, hike और बड़े quote के 2-2 कार्ड
+// loop में आधे-आधे चक्कर की दूरी पर हैं, ताकि एक जैसे कार्ड पास-पास न दिखें
+const slides = [
+  'Esha Gunjekar', 'Prateek Jangid', 'Pruthiviraj Asula', 'Somenath Pal', 'Dharshini Balasundaram', 'Lochan', 'Kshitij Nimje',
+  'Arpit Khare', 'Darsh Parikh', 'Dipankar Paul', 'Laxmi Priya', 'Manjiri Pund', 'SAI KUSHAL R', 'K Sai Deepak', 'Bhagvendra Singh Parihar',
+].map((name) => all.find((c) => c.name === name));
 
-// ashishshukla.dev के "Alumni working at" वाले तीन, और testimonial वालों की मौजूदा कंपनियाँ
-// TODO: अभी सिर्फ़ देखने के लिए बाहरी URL हैं; लॉन्च से पहले अपनी लोगो फ़ाइलें रखें
-// word: पूरा नाम लिखा हुआ लोगो, वरना छोटा आइकन + नाम। hot: highlight वाला खाना
-const own = 'https://www.ashishshukla.dev/portfolio/logos/companies/';
-const icon = (domain: string) => `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
-const companies = [
-  { name: 'Accenture', logo: `${own}accenture-dark.svg`, word: true, hot: true },
-  { name: 'Tata Consultancy Services', logo: 'https://cdn.simpleicons.org/tcs/ffffff' },
-  { name: 'Barclays', logo: `${own}barclays.svg`, word: true, hot: true },
-  { name: 'CGI', logo: icon('cgi.com') },
-  { name: 'Freshworks', logo: `${own}freshworks-dark.svg`, word: true, hot: true },
-  { name: 'Legalkart', logo: icon('legalkart.com') },
-  { name: 'Funngro', logo: icon('funngro.com') },
-  { name: 'Practice Buzz' },
-];
-
-// सिर्फ़ local preview: heykoyo.com के ग्राहकों के लोगो। build में ऊपर वाली हमारी सूची ही जाती है
-const preview = import.meta.env.DEV;
-// दोगुने घंटे सिर्फ़ local preview में (design देखने के लिए)। build में असली आँकड़े ही जाते हैं
-const yearHours = preview ? '4,255' : '2,127.5';
-const totalHours = preview ? '25,000+' : '12,500+';
-const koyo = ([
-  ['PhysicsWallah', 'physicswallah-2x.avif', 139, 26], ['Urban Company', 'urban-company-2x.avif', 98, 28],
-  ['Sutherland', 'sutherland.svg', 137, 21], ['Reward360', 'reward360-2x.avif', 66, 20],
-  ['Newton School', 'newton-school-2x.avif', 144, 20], ['Planify', 'planify-2x.avif', 105, 22],
-  ['Leap Finance', 'leap-finance.svg', 108, 24], ['RBK Educational Institutions', 'rbk-2x.avif', 99, 40],
-  ['NewMe', 'newme-2x.avif', 44, 44], ['ACL Digital', 'acl-digital-2x.avif', 90, 27],
-] as const).map(([name, file, w, h]) => ({ name, logo: `https://heykoyo.com/media/clients-bar/${file}`, w, h }));
-
-const faqs = [
-  { q: 'Who is the mentorship for?', a: 'Students, job seekers and working developers who want to grow with a mentor beside them.' },
-  { q: 'Is it 1-on-1?', a: 'Yes. You work directly with your mentor.' },
-  { q: 'Do you guarantee a job?', a: 'No. We give placement assistance; the outcome depends on your work and the openings available.' },
-  { q: 'How do I join?', a: 'Choose a track and apply. We will take it from there.' },
-  { q: 'Which tracks can I choose?', a: 'Frontend, Backend and GenAI mentorship.' },
-  { q: 'Do you help with interview preparation?', a: 'Yes. Mock interviews are part of the mentorship.' },
-  { q: 'Will I get referrals?', a: 'Referrals are subject to availability, so they are not guaranteed.' },
-];
+// 2 बड़े quote कार्ड: पहला वाक्य बड़ा, बाकी छोटा, नीचे photo और कंपनी/कॉलेज का नाम
+const bigCards: Record<string, string> = { dharshinibalasundaram: 'CGI', saikushal594: 'UVCE' };
+const place = (f: any): string | undefined => bigCards[f.id];
+const sentences = (quote: string) => {
+  const [first, ...more] = quote.split(/(?<=\.) (?:… )?/);
+  return [first, more.join(' ')];
+};
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- Satoshi: Fontshare (ITF Free Font License) -->
+    <!-- Satoshi: Fontshare (ITF Free Font License); variable font (@1), एक ही फ़ाइल में सारे weight -->
     <link rel="preconnect" href="https://api.fontshare.com" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CodeKaro: 1-on-1 Developer Mentorship</title>
     <meta name="description" content="1-on-1 mentorship in Frontend, Backend and GenAI with placement assistance." />
   </head>
   <body>
-    <header>
-      <nav class="wrap">
-        <a class="logo" href="#top">Codekaro</a>
-        <div class="links">
-          <a href="#programs">Programs</a>
-        </div>
-        <div class="end">
-          <a class="login" href={LOGIN_URL}>Login</a>
-          <a class="btn small" href={APPLY_URL}>Book a 1-on-1 call</a>
-        </div>
-      </nav>
+    <header class="frame topbar">
+      <a class="logo" href="#top">Codekaro</a>
+      <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu-links"><i></i><i></i></button>
+      <div class="menu-links" id="menu-links">
+        {/* बाईं तरफ़ के लिंक, logo के बाद */}
+        <a href="#how">Mentorship</a>
+        <a class="left-end" href="#feedback">Alumni</a>
+        <a class="login" href={LOGIN_URL}>Login</a>
+      </div>
     </header>
 
     <main id="top">
-      <section class="hero wrap">
-        <div class="hero-text">
-          <p class="mentored">
-            <img src="/mentored.png" alt="" width="90" height="42" />
-            <span><b>15,700</b> developers mentored so far</span>
-          </p>
-          <h1>Your next <span class="mark">salary hike</span> starts with a <span style="white-space:nowrap">1-on-1</span> call.</h1>
-          <p class="lead">Learn 1-on-1 in Frontend, Backend or GenAI, get your work reviewed by a mentor, and prepare for interviews with placement assistance.</p>
-          <a class="btn large" href={APPLY_URL}>Book a 1-on-1 call →</a>
-        </div>
-        <figure class="review" aria-label="Example of a 1-on-1 code review">
-          <div class="review-code">
-            <p><span>Search.jsx</span><small>Example review</small></p>
-            <pre>{reviewCode.map((line, i) => (<code class:list={{ on: i === reviewLine }}>{line || ' '}</code>))}</pre>
+      <section class="frame reach">
+        <div class="reach-text">
+          <div class="badge">
+            <span class="faces">{faces.map((id) => <img src={`/faces/${id}.webp`} alt="" width="28" height="28" />)}</span>
+            <span>15,700 developers mentored so far</span>
           </div>
-          <p class="say mentor"><b>Mentor</b>This runs on every key press. How would you wait until the user stops typing?</p>
-          <p class="say you"><b>You</b>Add a debounce. Let me try it.</p>
-        </figure>
+          <h1>Get the tech career you deserve faster with personalized mentorship</h1>
+          <p>Learn 1-on-1 in Frontend, Backend or GenAI, get your work reviewed by a mentor, and prepare for interviews with placement assistance.</p>
+          <div class="reach-actions">
+            <PixelButton href={APPLY_URL}>Book a 1-on-1 call <span aria-hidden="true">→</span></PixelButton>
+            <a class="btn line" href="#feedback">Read student stories <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
       </section>
 
-      <section class="wrap block" id="programs">
-        <div class="head">
-          <h2>Pick your track.<br />Go deep with a mentor.</h2>
-        </div>
-        <div class="tracks">
-          <div class="tabs" role="tablist" aria-label="Mentorship programs">
-            {programs.map((p, i) => (
-              <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{p.name}</button>
-            ))}
-          </div>
-          {programs.map((p, i) => (
-            <div class="panel" role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i > 0}>
-              <h3>{p.name}</h3>
-              <p class="about">{p.text}</p>
-              <h4>Who is this for?</h4>
-              <ul>{p.who.map((t) => <li>{t}</li>)}</ul>
-              <div class="actions">
-                <a class="btn" href={APPLY_URL}>Apply for mentorship</a>
-                <a class="btn ghost" href={p.more}>Know more</a>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div class="working" aria-label="Where our students work">
-        <div class:list={['marquee', { sample: preview }]}>
-          <div class="track">
-            {[0, 1].map((copy) => (
-              preview ? (
-                <ul aria-hidden={copy ? 'true' : undefined}>
-                  {koyo.map((c) => <li><img src={c.logo} alt={c.name} style={`width:${c.w}px;height:${c.h}px`} /></li>)}
-                </ul>
-              ) : (
-                <ul aria-hidden={copy ? 'true' : undefined}>
-                {companies.map((c) => (
-                  <li class:list={{ hot: c.hot }}>
-                    {c.logo && <img class:list={{ word: c.word }} src={c.logo} alt={c.word ? c.name : ''} />}
-                    {!c.word && c.name}
-                  </li>
-                ))}
-              </ul>
-              )
-            ))}
-          </div>
-        </div>
-      </div>
-      </section>
-
-      <section class="wrap block" id="stats">
-        <div class="head stack">
-          <h2>The last 12 months</h2>
-          <p class="lead">Placement assistance in numbers. Past results, not a promise.</p>
-        </div>
-        <div class="stats">
-          <article class="stat blue wide">
-            <p class="label">Students mentored <span class="sample">Sample data</span></p>
-            <p class="value">{stats.students.value}</p>
-            <p class="note">{stats.students.note}</p>
-            <div class="bars" aria-hidden="true">
-              {bars.map((h, i) => (<span><i style={`height:${h}%`} /><small>{months[i]}</small></span>))}
-            </div>
-          </article>
-          <article class="stat orange">
-            <p class="label">Salary hike <span class="sample">Sample graph</span></p>
-            <p class="value">{stats.hike.value}</p>
-            <p class="note">{stats.hike.note}</p>
-            <svg class="curve" viewBox="0 0 382 160" preserveAspectRatio="none" aria-hidden="true">
-              <path class="area" d="M0 148C140 142 270 108 382 8V160H0Z" />
-              <path class="line" d="M0 148C140 142 270 108 382 8" />
-              <path class="marker" d="M307 0V160" />
-            </svg>
-            <dl class="range">
-              <div><dt>Minimum hike</dt><dd>{stats.hike.min}</dd></div>
-              <div><dt>Maximum hike</dt><dd>{stats.hike.max}</dd></div>
-            </dl>
-          </article>
-          <article class="stat green">
-            <p class="label">Mock interviews</p>
-            <p class="value">{stats.mocks.value}</p>
-            <p class="note">{stats.mocks.note}</p>
-            <div class="units" aria-hidden="true">{Array.from({ length: 118 }, () => <i />)}</div>
-          </article>
-          <article class="stat violet wide">
-            <p class="label">Learning hours {preview && <span class="sample">Sample data</span>}</p>
-            <p class="value">{yearHours}</p>
-            <p class="note">hours of learning in the last 12 months</p>
-            <dl class="total">
-              <dt>Total since 2021 (estimate)</dt>
-              <dd>{totalHours} hours</dd>
-            </dl>
-            <ol class="journey years">
-              {years.map((year) => (<li>{year}</li>))}
-            </ol>
-          </article>
-        </div>
-      </section>
+      <HowItWorks />
+      <Mentorships />
 
       <section class="wrap block" id="feedback">
         <div class="head stack">
           <h2>What our students say</h2>
           <p class="lead">Real words from people who have learned with Codekaro.</p>
         </div>
-        {[top, rest].map((group, g) => (
-        <div class:list={['masonry', g ? 'rest' : 'top']} id={g ? 'wall' : undefined}>
-          {group.map((f) => (
-            <figure class:list={['card', { video: f.thumb, move: f.from }]}>
+        <div class="masonry carousel" id="slides" role="region" aria-label="Student stories" tabindex="0">
+          {slides.map((f) => (
+            <figure class:list={['card', { video: f.thumb, move: f.from, big: place(f) }]}>
               {f.thumb && (
                 <a class="thumb" href={f.video || undefined} target="_blank" rel="noopener">
                   <img src={`/stories/${f.thumb}.webp`} alt={f.alt} width="640" height="360" loading="lazy" />
@@ -283,47 +96,40 @@ const faqs = [
                   </div>
                 </>
               )}
-              {f.quote && <blockquote>{f.quote}</blockquote>}
+              {f.quote && (place(f) ? (
+                <blockquote>
+                  <span class="mark-open" aria-hidden="true">“</span>
+                  <p class:list={['say', { long: sentences(f.quote)[0].length > 70 }]}>{sentences(f.quote)[0]}</p>
+                  <p>{sentences(f.quote)[1]}</p>
+                </blockquote>
+              ) : <blockquote>{f.quote}</blockquote>)}
               <figcaption>
                 <img class="avatar" src={f.photo ? `/stories/${f.photo}.webp` : `/feedback/${f.id}.jpg`} alt="" width="48" height="48" loading="lazy" />
                 <span>
                   {f.id ? <a href={`https://www.linkedin.com/in/${f.id}/`} target="_blank" rel="noopener">{f.name}</a> : <b>{f.name}</b>}
-                  <small>{f.role}</small>
+                  <small>{place(f) ? f.role.split(' at ')[0] : f.role}</small>
                 </span>
+                {place(f) && <span class="place">{place(f)}</span>}
               </figcaption>
             </figure>
           ))}
         </div>
-        ))}
-        <button class="btn ghost more" type="button" aria-controls="wall" aria-expanded="false">Show more feedback</button>
       </section>
+
+      <SalarySlider />
 
       <section class="wrap block faq" id="faq">
         <div class="faq-box">
-          <div class="faq-side">
-            <h2>Frequently asked questions</h2>
-            <div class="faq-help">
-              <h3>Still got some doubts about this program?</h3>
-              <p>Talk to us about the tracks, the schedule or how to join.</p>
-              <div class="faq-actions">
-                <a class="outline" href={CALLBACK_URL}>Request a callback</a>
-                <a class="outline icon" href={WHATSAPP_URL} aria-label="Chat on WhatsApp">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3.5 20.5l1.3-4.4a8.5 8.5 0 1 1 3.2 3.2z" />
-                    <path d="M9 8.5c-.3 3 3.5 6.8 6.500 6.500l.8-1.6-2.200-1.100-.9.900c-1.100-.5-2-1.400-2.500-2.500l.9-.9-1-2.200z" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </div>
+          <h2>Frequently asked questions</h2>
           <div class="faq-list">
             {faqs.map((f, i) => (
               <details name="faq" open={i === 0}>
                 <summary>{f.q}</summary>
-                <p>{f.a}</p>
+                <p set:html={f.a} />
               </details>
             ))}
           </div>
+          <p class="faq-mail">Have another question? Write to us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
         </div>
       </section>
 
@@ -336,63 +142,62 @@ const faqs = [
 
     <footer class="wrap">
       <span class="logo">Codekaro</span>
-      <a href="#programs">Programs</a>
+      <a href="#mentorships">Programs</a>
       <a href="#feedback">Feedback</a>
       <a href="#faq">FAQ</a>
     </footer>
     <script>
-      // Magic UI Highlighter वाली ही library: हाथ से लगाया हुआ marker stroke
-      import { annotate } from 'rough-notation';
-      const mark = document.querySelector<HTMLElement>('.mark');
-      if (mark) {
-        const highlight = annotate(mark, {
-          type: 'underline',
-          color: '#3b5bf5',
-          strokeWidth: 4,
-          iterations: 2,
-          padding: 0,
-          animationDuration: 800,
-          animate: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+      const menu = document.querySelector<HTMLButtonElement>('.menu');
+      const setMenu = (open: boolean) => menu?.setAttribute('aria-expanded', String(open));
+      menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+      document.getElementById('menu-links')?.addEventListener('click', () => setMenu(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || menu?.getAttribute('aria-expanded') !== 'true') return;
+        setMenu(false);
+        menu.focus();
+      });
+
+      // testimonials अपने आप बाईं ओर चलते हैं। mouse या scroll से नहीं रुकते; सिर्फ़ कीबोर्ड focus और उँगली से रुकते हैं; reduced motion पर सिर्फ़ हाथ से चलते हैं
+      const slides = document.getElementById('slides');
+      if (slides && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const SPEED = 40; // px प्रति सेकंड
+        const cards = [...slides.children] as HTMLElement[];
+        // दूसरी copy, ताकि आख़िरी card के बाद बिना झटके पहला आ जाए
+        const copies = cards.map((c) => {
+          const copy = c.cloneNode(true) as HTMLElement;
+          copy.setAttribute('aria-hidden', 'true');
+          copy.querySelectorAll('a').forEach((a) => (a.tabIndex = -1));
+          return copy;
         });
-        document.fonts.ready.then(() => highlight.show());
-        // चौड़ाई बदलने पर शब्द खिसकते हैं, इसलिए लकीर दोबारा बनाओ
-        let width = innerWidth;
-        addEventListener('resize', () => {
-          if (innerWidth === width) return;
-          width = innerWidth;
-          highlight.hide();
-          highlight.animate = false;
-          highlight.show();
-        });
+        slides.append(...copies);
+
+        let x = 0, set = 0, last = 0, frame = 0, touching = false, holdTill = 0;
+        const hold = () => (holdTill = performance.now() + 2000);
+        const tick = (now: number) => {
+          const dt = Math.min(50, now - last);
+          last = now;
+          const loop = copies[0].offsetLeft - cards[0].offsetLeft;
+          if (touching || now < holdTill || slides.matches(':focus-visible, :has(:focus-visible)')) x = slides.scrollLeft;
+          else {
+            if (Math.abs(slides.scrollLeft - set) > 1) x = slides.scrollLeft; // trackpad से खिसकाया, वहीं से आगे चलो
+            x += (SPEED * dt) / 1000;
+            if (x >= loop) x -= loop;
+            slides.scrollLeft = x;
+            set = slides.scrollLeft;
+          }
+          frame = requestAnimationFrame(tick);
+        };
+        slides.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+        for (const end of ['touchend', 'touchcancel']) slides.addEventListener(end, () => { touching = false; hold(); });
+        // screen पर दिखने पर ही चले
+        new IntersectionObserver(([e]) => {
+          cancelAnimationFrame(frame);
+          if (!e.isIntersecting) return;
+          last = performance.now();
+          x = slides.scrollLeft;
+          frame = requestAnimationFrame(tick);
+        }).observe(slides);
       }
-
-      const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-      const select = (tab: HTMLButtonElement) => {
-        tabs.forEach((t) => {
-          const on = t === tab;
-          t.setAttribute('aria-selected', String(on));
-          t.tabIndex = on ? 0 : -1;
-          document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
-        });
-      };
-      tabs.forEach((tab, i) => {
-        tab.addEventListener('click', () => select(tab));
-        tab.addEventListener('keydown', (e) => {
-          const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-          if (!step) return;
-          const next = tabs[(i + step + tabs.length) % tabs.length];
-          select(next);
-          next.focus();
-        });
-      });
-
-      const more = document.querySelector<HTMLButtonElement>('.more')!;
-      more.addEventListener('click', () => {
-        const open = document.getElementById('wall')!.classList.toggle('open');
-        more.setAttribute('aria-expanded', String(open));
-        more.textContent = open ? 'Show less' : 'Show more feedback';
-        if (!open) document.getElementById('feedback')!.scrollIntoView();
-      });
     </script>
   </body>
 </html>

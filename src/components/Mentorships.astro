@@ -1,0 +1,140 @@
+---
+// तीनों mentorship: ऊपर tabs, बाईं तरफ़ जानकारी, दाईं तरफ़ image
+import { programs } from '../data/site';
+
+const details: Record<string, { title: string; who: string[] }> = {
+  frontend: {
+    title: 'Build interfaces you can defend in any interview',
+    who: [
+      'Frontend engineers aiming for a stronger role',
+      'Backend engineers who want to move to frontend or full stack',
+      'Developers working on an old tech stack',
+    ],
+  },
+  backend: {
+    title: 'Design APIs and services that hold up in production',
+    who: [
+      'Frontend engineers who want to move to backend or full stack',
+      'Developers working on an old tech stack',
+      'Test engineers who want to move into development',
+    ],
+  },
+  genai: {
+    title: 'Build AI features that work inside real products',
+    who: [
+      'Backend engineers who want to work with AI',
+      'Frontend engineers who want to build AI products',
+      'Full stack developers aiming for GenAI roles',
+    ],
+  },
+};
+---
+
+<section class="wrap block" id="mentorships">
+  <div class="head stack middle">
+    <h2>Choose your mentorship</h2>
+    <p class="lead">Three tracks. Pick the one that fits the role you want.</p>
+  </div>
+  <div class="box">
+    <div class="picker" role="tablist" aria-label="Mentorships">
+      {programs.map((p, i) => (
+        <button type="button" role="tab" id={`m-tab-${p.id}`} aria-controls={`m-panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{p.name.replace(' Mentorship', '')}<span>&nbsp;Mentorship</span></button>
+      ))}
+    </div>
+    {programs.map((p, i) => (
+      <div class="detail" role="tabpanel" id={`m-panel-${p.id}`} aria-labelledby={`m-tab-${p.id}`} hidden={i > 0}>
+        <div class="info">
+          <div class="name"><h3>{details[p.id].title}</h3></div>
+          <div class="row">
+            <h4>Who this is for</h4>
+            <ul>{details[p.id].who.map((w) => <li>{w}</li>)}</ul>
+          </div>
+          <div class="row">
+            <h4>Outcome</h4>
+            <p>You will be able to make a job switch in the next 3 to 4 months.</p>
+            <p class="maybe">(Tentative, as it completely depends on your current skill set and your availability for the mentorship.)</p>
+          </div>
+          <div class="know">
+            <a href={p.more} aria-label={`Know more about ${p.name}`}>Know more <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="art" style={`background-image:url(/mentorships/${p.id}.webp?v=3)`}></div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#mentorships [role="tab"]')];
+  const select = (tab: HTMLButtonElement) => tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+  });
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+</script>
+
+<style>
+  /* heading ऊपर वाले "How the mentorship works" जैसी */
+  #mentorships { padding-top:104px; }
+  .middle { text-align:center; margin-bottom:56px; }
+  .middle h2 { font-family:"Source Serif 4 Variable", Georgia, serif; font-size:34px; font-weight:400; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+  .head.middle .lead { margin-top:8px; }
+
+  .box { border:1px solid var(--line); }
+  .picker { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); border-bottom:1px solid var(--line); }
+  .picker button { min-height:56px; padding:8px 4px; border:0; border-right:1px solid var(--line); background:var(--bg); color:var(--faint); font:inherit; font-weight:500; cursor:pointer; transition:color .15s; }
+  .picker button:last-child { border-right:0; }
+  .picker button:hover, .picker button[aria-selected="true"] { color:var(--text); }
+  .picker button[aria-selected="true"] { box-shadow:inset 0 -2px 0 var(--text); }
+  .picker button:focus-visible { outline-offset:-3px; }
+  .picker span { display:none; }
+
+  /* बाईं तरफ़ heading, तीन sections और बटन; दाईं तरफ़ image */
+  .detail { display:grid; }
+  .detail[hidden] { display:none; }
+  .info { display:flex; flex-direction:column; min-width:0; background:#040404; }
+  .name { padding:28px 24px 12px; }
+  h3 { font-family:"Source Serif 4 Variable", Georgia, serif; font-size:26px; font-weight:400; line-height:1.22; letter-spacing:-.025em; text-wrap:balance; }
+  .row { flex:1; padding:14px 24px; }
+  h4 { font-size:18px; font-weight:500; line-height:1.4; letter-spacing:-.015em; }
+  .row p { max-width:400px; margin-top:4px; text-wrap:balance; color:var(--muted); }
+  .row ul { display:grid; gap:8px; margin-top:10px; padding-left:18px; color:var(--muted); }
+  .row li::marker { color:var(--faint); }
+  .row .maybe { color:var(--faint); font-size:14px; line-height:1.5; }
+  .know { padding:16px 24px 28px; }
+  /* navbar के Login बटन जैसा */
+  .know a { display:inline-flex; align-items:center; gap:10px; height:44px; padding:0 18px; border:1px solid var(--outline); background:var(--bg); color:var(--text); font-size:15px; transition:background .15s, color .15s; }
+  .know a:hover { background:var(--text); color:var(--bg); }
+  /* image के dots हमेशा पूरे pixel में: मोबाइल पर 1px, desktop पर 2px */
+  .art { order:-1; height:300px; border-bottom:1px solid var(--line); background:#040404 center / 400px 640px; image-rendering:pixelated; }
+
+  @media (min-width:768px) {
+    .picker button { font-size:16px; }
+    .picker span { display:inline; }
+    .detail { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .art { order:0; height:auto; border-bottom:0; border-left:1px solid var(--line); }
+  }
+  @media (min-width:1024px) {
+    #mentorships { padding-top:144px; }
+    .middle { margin-bottom:72px; }
+    .middle h2 { font-size:var(--h2); }
+    /* page की side लाइनों से सटा, FAQ जैसा */
+    .box { margin-inline:-40px; border-inline:0; }
+    .name { padding:40px 40px 20px; }
+    h3 { font-size:var(--h3); }
+    .row { padding:18px 40px; }
+    .know { padding:20px 40px 40px; }
+    .art { background-size:800px 1280px; }
+  }
+</style>

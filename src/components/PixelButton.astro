@@ -1,0 +1,91 @@
+---
+// छोटे-छोटे pixel से बना नारंगी बटन: pointer के आसपास के pixel चमकते हैं, दबाने पर लहर फैलती है
+const { href } = Astro.props;
+---
+
+<a class="btn pixel" href={href}><canvas aria-hidden="true"></canvas><slot /></a>
+
+<script>
+  const TILE = 4; // 3px का pixel + 1px की जगह
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLAnchorElement>('.pixel').forEach((btn) => {
+    const canvas = btn.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let cols = 0, rows = 0, frame = 0, last = 0;
+    let base = new Float32Array(), phase = new Float32Array(), level = new Float32Array();
+    let hover = false, x = 0, y = 0;
+    let waves: { x: number; y: number; t: number }[] = [];
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffd9c2';
+      level.forEach((v, i) => {
+        ctx.globalAlpha = Math.min(v, 0.5);
+        ctx.fillRect((i % cols) * TILE, Math.floor(i / cols) * TILE, TILE - 1, TILE - 1);
+      });
+    };
+
+    const tick = (now: number) => {
+      const ease = 1 - Math.exp(-Math.min(now - last, 50) / 90);
+      last = now;
+      waves = waves.filter((w) => now - w.t < 900);
+      let moving = hover || waves.length > 0;
+      for (let i = 0; i < level.length; i++) {
+        const px = (i % cols) * TILE, py = Math.floor(i / cols) * TILE;
+        let goal = base[i];
+        if (hover) {
+          const near = Math.max(0, 1 - Math.hypot(px - x, py - y) / 64);
+          goal += near * near * (0.45 + 0.35 * Math.sin(now / 260 + phase[i]));
+        }
+        level[i] += (goal - level[i]) * ease;
+        for (const w of waves) {
+          const age = (now - w.t) / 900;
+          const edge = Math.abs(Math.hypot(px - w.x, py - w.y) - age * 240);
+          if (edge < 16) level[i] = Math.max(level[i], base[i] + (1 - edge / 16) * (1 - age) * 0.7);
+        }
+        if (Math.abs(goal - level[i]) > 0.004) moving = true;
+      }
+      draw();
+      // कुछ हिल न रहा हो तो रुक जाता है, ताकि page पर बोझ न पड़े
+      frame = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+      if (still || frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+    const move = (e: PointerEvent) => {
+      const box = btn.getBoundingClientRect();
+      x = e.clientX - box.left;
+      y = e.clientY - box.top;
+    };
+
+    new ResizeObserver(() => {
+      const w = btn.clientWidth, h = btn.clientHeight, dpr = Math.ceil(devicePixelRatio || 1);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(w / TILE);
+      rows = Math.ceil(h / TILE);
+      base = Float32Array.from({ length: cols * rows }, () => 0.03 + Math.random() ** 3 * 0.17);
+      phase = base.map(() => Math.random() * 6.28);
+      level = base.slice();
+      draw();
+    }).observe(btn);
+
+    btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; move(e); wake(); } });
+    btn.addEventListener('pointermove', move);
+    btn.addEventListener('pointerleave', () => { hover = false; });
+    btn.addEventListener('pointerdown', (e) => { move(e); waves.push({ x, y, t: performance.now() }); wake(); });
+  });
+</script>
+
+<style>
+  /* नारंगी वही है जो mentorship की images में है; सफ़ेद text पढ़ा जाए, इसलिए हल्की छाया है और pixel ज़्यादा हल्के नहीं होते */
+  .pixel { position:relative; isolation:isolate; overflow:hidden; background:#ee622a; color:#fff; text-shadow:0 1px 2px rgb(110 34 4 / .55); font-weight:500; }
+  .pixel:hover { background:#ee622a; }
+  canvas { position:absolute; z-index:-1; inset:0; width:100%; height:100%; pointer-events:none; }
+</style>
+
