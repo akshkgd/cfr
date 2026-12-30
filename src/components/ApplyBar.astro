@@ -1,0 +1,40 @@
+---
+// course page के नीचे हमेशा दिखने वाली पट्टी: call back और Apply now; हफ़्ते के घंटे सिर्फ़ 768px से ऊपर
+import { APPLY_URL, CALLBACK_URL } from '../data/site';
+const { hours, length } = Astro.props;
+---
+
+<aside class="apply-bar" aria-label="Apply">
+  <div class="inner">
+    <p class="commit"><span>Your commitment</span> <b>{hours}</b> <i>for {length}</i></p>
+    <div class="acts">
+      <a class="btn line" href={CALLBACK_URL}>Request a call back</a>
+      <a class="btn" href={APPLY_URL}>Apply now <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  /* body का आख़िरी हिस्सा है, इसलिए sticky से हर समय नीचे टिकी रहती है और footer को नहीं ढकती */
+  .apply-bar { position:sticky; z-index:20; bottom:0; padding-bottom:env(safe-area-inset-bottom); background:#0b0b0b; border-top:1px solid var(--line); }
+  .inner { display:grid; gap:10px; padding:12px 20px; }
+  .commit { display:none; color:var(--faint); font-size:15px; line-height:20px; }
+  .commit b { color:var(--text); font-weight:500; }
+  .commit i { font-style:normal; }
+  .acts { display:grid; grid-template-columns:auto 1fr; gap:10px; }
+  .btn { justify-content:center; gap:8px; height:44px; padding-inline:16px; font-size:15px; white-space:nowrap; }
+  @media (max-width:359px) { .btn { padding-inline:8px; font-size:14px; } }
+  @media (min-width:768px) {
+    .inner { display:flex; align-items:center; gap:24px; min-height:72px; }
+    .commit { display:block; margin-right:auto; }
+    .commit span { display:block; font-size:13px; line-height:18px; }
+    .acts { display:flex; gap:12px; }
+    .btn { padding-inline:22px; }
+  }
+  @media (min-width:1024px) {
+    /* text और button ठीक page की बाईं और दाईं लाइन पर शुरू और ख़त्म होते हैं */
+    .inner { width:var(--frame); margin-inline:auto; padding-inline:0; }
+  }
+  /* कीबोर्ड से चलने पर चुनी हुई चीज़ पट्टी के पीछे न छिपे */
+  :global(html) { scroll-padding-bottom:120px; }
+</style>

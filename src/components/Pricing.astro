@@ -1,0 +1,62 @@
+---
+// course page के सबसे आख़िर में pricing card। रकम data/site.ts के PRICE में है
+import PixelButton from './PixelButton.astro';
+import { APPLY_URL, PRICE, WHATSAPP_URL } from '../data/site';
+const { name } = Astro.props;
+const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+
+// सिर्फ़ वही बातें जो site पर पहले से लिखी हैं
+const included = ['Onboarding on a 1-on-1 call', 'A curriculum made for you', 'Code and project reviews from your mentor', 'Mock interviews with written feedback', 'Resume help, placement assistance and referrals'];
+---
+
+<section class="wrap block" id="pricing">
+  <div class="title">
+    <h2>Pricing</h2>
+    <p class="lead">One fee for the full {name}.</p>
+  </div>
+  <div class="card">
+    <div class="half">
+      <p class="price">{rupees(PRICE)}</p>
+      <p class="tax">Inclusive of all taxes</p>
+      <dl>
+        <div><dt>50% upfront</dt><dd>{rupees(PRICE / 2)}</dd></div>
+        <div><dt>50% once you get placed</dt><dd>{rupees(PRICE / 2)}</dd></div>
+      </dl>
+      <div class="actions">
+        <PixelButton href={APPLY_URL}>Apply for mentorship <span aria-hidden="true">→</span></PixelButton>
+        <a class="btn line" href={WHATSAPP_URL} target="_blank" rel="noopener">Ask on WhatsApp</a>
+      </div>
+    </div>
+    <div class="half">
+      <h3>What is included</h3>
+      <ul>{included.map((text) => <li>{text}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* FAQ के नीचे अब footer नहीं, यह section है; इसलिए उसकी आख़िरी लाइन यहाँ */
+  :global(:root .faq-box) { border-bottom:1px solid var(--rule); }
+  section { padding-block:88px; }
+  .title { margin-bottom:40px; text-align:center; }
+  h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; }
+  .title .lead { margin:8px auto 0; }
+  .card { display:grid; max-width:880px; margin-inline:auto; padding:0; border:1px solid var(--line); border-radius:0; background:var(--panel); }
+  .half { padding:28px 24px; }
+  .half + .half { border-top:1px solid var(--line); }
+  .price { color:var(--text); font-size:40px; font-weight:500; line-height:1.1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .tax { margin-top:6px; color:var(--faint); font-size:15px; }
+  dl { margin-top:24px; border-block:1px solid var(--rule); }
+  dl > div { display:flex; justify-content:space-between; gap:16px; padding:14px 0; }
+  dl > div + div { border-top:1px solid var(--rule); }
+  dt { color:var(--muted); }
+  dd { color:var(--text); font-weight:500; font-variant-numeric:tabular-nums; }
+  h3 { font-size:18px; font-weight:500; line-height:1.4; letter-spacing:-.01em; }
+  ul { display:grid; gap:14px; margin-top:20px; padding-left:18px; color:var(--muted); }
+  li::marker { color:var(--faint); }
+  .actions { display:grid; gap:12px; margin-top:28px; }
+  .actions :global(.btn) { justify-content:center; gap:10px; height:46px; padding-inline:16px; font-size:15px; }
+  .actions .line { font-weight:400; }
+  @media (min-width:768px) { .card { grid-template-columns:1fr 1fr; } .half { padding:40px; } .half + .half { border-top:0; border-left:1px solid var(--line); } }
+  @media (min-width:1024px) { section { padding-block:112px; } .title { margin-bottom:48px; } h2 { font-size:var(--h2); } .price { font-size:46px; } }
+</style>

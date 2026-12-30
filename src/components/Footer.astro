@@ -1,0 +1,62 @@
+---
+// सारे pages का footer
+import { ABOUT_URL, EMAIL, PHONE, PRIVACY_URL, REFUND_URL, TERMS_URL, WHATSAPP_URL, programs } from '../data/site';
+
+// home के बाहर sections के लिंक home पर जाते हैं
+const { home = '' } = Astro.props;
+
+const columns = [
+  // जिस mentorship का page अभी नहीं बना, वह home के section पर जाती है
+  { title: 'Mentorships', links: programs.map((p) => [p.name.replace(' Mentorship', ''), p.more === '#' ? `${home}#mentorships` : p.more]) },
+  { title: 'Explore', links: [['How it works', `${home}#how`], ['Student stories', `${home}#feedback`], ['Salary estimate', `${home}#salary`], ['FAQ', `${home}#faq`]] },
+  { title: 'Company', links: [['About us', ABOUT_URL], ['Terms & Conditions', TERMS_URL], ['Privacy Policy', PRIVACY_URL], ['Refund Policy', REFUND_URL]] },
+];
+---
+
+<footer class="wrap site">
+  <div class="main">
+    <div class="brand">
+      <a class="logo" href={home || '#top'}>Codekaro</a>
+      <p>1-on-1 mentorship for developers in Frontend, Backend and GenAI.</p>
+    </div>
+    <nav aria-label="Footer">
+      {columns.map((c) => (
+        <div>
+          <h2>{c.title}</h2>
+          <ul>{c.links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+  <div class="end">
+    <p>&copy; {new Date().getFullYear()} Codekaro. All rights reserved.</p>
+    <div class="contact">
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      {/* click करने पर WhatsApp खुलता है */}
+      <a href={WHATSAPP_URL} target="_blank" rel="noopener">{PHONE}</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* किनारे की जगह अंदर के हिस्सों पर है, ताकि आख़िरी लाइन एक किनारे से दूसरे तक जाए */
+  footer.site { --side:20px; display:block; width:100%; padding:56px 0 16px; font-size:15px; line-height:22px; }
+  .main, .end { padding-inline:var(--side); }
+  .main { display:grid; gap:44px; }
+  .brand .logo { font-size:26px; line-height:1; color:var(--text); }
+  .brand p { max-width:290px; margin-top:16px; text-wrap:pretty; }
+  nav { display:grid; grid-template-columns:1fr 1fr; gap:36px 24px; }
+  :root footer.site h2 { margin-bottom:10px; font-family:var(--display); font-size:15px; font-weight:500; line-height:22px; letter-spacing:0; color:var(--text); }
+  ul { margin:0; padding:0; list-style:none; }
+  li a { display:inline-block; padding-block:5px; transition:color .15s; }
+  .end { display:flex; flex-direction:column-reverse; gap:20px; margin-top:48px; padding-top:20px; border-top:1px solid var(--rule); font-size:14px; }
+  .end p { color:var(--faint); }
+  .contact { display:flex; flex-wrap:wrap; gap:4px 28px; }
+  .contact a { padding-block:6px; white-space:nowrap; transition:color .15s; }
+  @media (min-width:640px) { nav { grid-template-columns:repeat(3, auto); justify-content:space-between; } .end { flex-direction:row; align-items:center; justify-content:space-between; } }
+  @media (min-width:1024px) {
+    footer.site { --side:40px; width:var(--frame); padding-top:72px; }
+    .main { grid-template-columns:1fr 560px; gap:64px; }
+    .end { margin-top:64px; }
+  }
+</style>

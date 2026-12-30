@@ -1,17 +1,59 @@
 // Landing page का content
 export const APPLY_URL = '#'; // TODO: असली apply / enquiry लिंक
-export const EMAIL = 'hello@ashishshukla.dev'; // TODO: Codekaro का अपना ईमेल हो तो यहाँ बदलें
+export const CALLBACK_URL = '#'; // TODO: call back माँगने का असली लिंक (form या WhatsApp)
+// discovery call का checkout; ashishshukla.dev/apply का form भी यही मान भेजता है
+export const CALL_PRICE = '₹99'; // checkout पर रकम बदले तो यहाँ भी बदलें
+export const CHECKOUT = {
+  url: 'https://learn.ashishshukla.dev/checkout',
+  fields: { batchId: '8e35d304-02e5-406d-a3fc-0d7a167ed1c5', successUrl: 'https://ashishshukla.dev/success', site: 'ashishshukla.dev' },
+};
+export const PRICE = 70000; // mentorship की पूरी फ़ीस, सारे tax मिलाकर; आधी शुरू में, आधी placement के बाद
+export const EMAIL = 'info@codekaro.in';
+export const PHONE = '+91 94529 59744';
+export const WHATSAPP_URL = `https://wa.me/${PHONE.replace(/\D/g, '')}`;
 export const REFUND_URL = '#'; // TODO: Refund Policy पेज का लिंक
 export const TERMS_URL = '#'; // TODO: Terms & Conditions पेज का लिंक
 export const PRIVACY_URL = '#'; // TODO: Privacy Policy पेज का लिंक
+export const ABOUT_URL = '#'; // TODO: About us पेज का लिंक
 export const LOGIN_URL = '#'; // TODO: असली login लिंक
 
 // TODO: हर track के "Know more" के लिए डिटेल पेज का लिंक (more)
 export const programs = [
   { id: 'frontend', name: 'Frontend Mentorship', more: '#' },
-  { id: 'backend', name: 'Backend Mentorship', more: '#' },
+  { id: 'backend', name: 'Backend Mentorship', more: '/backend' },
   { id: 'genai', name: 'GenAI Mentorship', more: '#' },
 ];
+
+// sum: home के कार्ड पर एक लाइन; who: course page की पूरी list
+export const details: Record<string, { title: string; sum: string; who: string[] }> = {
+  frontend: {
+    title: 'Build interfaces you can defend in any interview',
+    sum: 'For developers who want a stronger frontend or full stack role.',
+    who: [
+      'Frontend engineers aiming for a stronger role',
+      'Backend engineers who want to move to frontend or full stack',
+      'Developers working on an old tech stack',
+    ],
+  },
+  backend: {
+    title: 'Design APIs and services that hold up in production',
+    sum: 'For developers and test engineers moving to backend or full stack.',
+    who: [
+      'Frontend engineers who want to move to backend or full stack',
+      'Developers working on an old tech stack',
+      'Test engineers who want to move into development',
+    ],
+  },
+  genai: {
+    title: 'Build AI features that work inside real products',
+    sum: 'For developers who want to build AI products or move to GenAI roles.',
+    who: [
+      'Backend engineers who want to work with AI',
+      'Frontend engineers who want to build AI products',
+      'Full stack developers aiming for GenAI roles',
+    ],
+  },
+};
 
 export type Story = { name: string; role: string; photo: string; video?: string; thumb?: string; alt?: string; from?: string; to?: string; headline?: string; text?: string; companies?: { name: string }[] };
 

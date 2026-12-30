@@ -1,0 +1,22 @@
+---
+import { PHONE, WHATSAPP_URL, faqs } from '../data/site';
+
+// skip: जो सवाल इस page पर नहीं चाहिए, उनके शुरुआती शब्द
+const { skip = [] } = Astro.props;
+const list = faqs.filter((f) => !skip.some((s: string) => f.q.startsWith(s)));
+---
+
+<section class="wrap block faq" id="faq">
+  <div class="faq-box">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      {list.map((f, i) => (
+        <details name="faq" open={i === 0}>
+          <summary>{f.q}</summary>
+          <p set:html={f.a} />
+        </details>
+      ))}
+    </div>
+    <p class="faq-mail">Have another question? WhatsApp us at <a href={WHATSAPP_URL} target="_blank" rel="noopener">{PHONE}</a></p>
+  </div>
+</section>

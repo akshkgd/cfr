@@ -1,203 +1,33 @@
 ---
-import '@fontsource/cal-sans';
-import '@fontsource-variable/source-serif-4/opsz.css'; // serif headings
-import '../styles/global.css';
+import Faq from '../components/Faq.astro';
+import Feedback from '../components/Feedback.astro';
+import HeroNotch from '../components/HeroNotch.astro';
 import HowItWorks from '../components/HowItWorks.astro';
+import Layout from '../components/Layout.astro';
 import Mentorships from '../components/Mentorships.astro';
 import PixelButton from '../components/PixelButton.astro';
 import SalarySlider from '../components/SalarySlider.astro';
-import { APPLY_URL, LOGIN_URL, EMAIL, feedback, stories, faqs } from '../data/site';
-
-const all: any[] = [...stories, ...feedback];
-// हीरो के badge में दिखने वाले 5 students (testimonials में से)
-const faces = ['manjiripund', 'iamdipankarpaul', 'lochanchugh', 'saikushal594', 'bhagvendra-singh'];
-// testimonial carousel का क्रम। वीडियो, hike और बड़े quote के 2-2 कार्ड
-// loop में आधे-आधे चक्कर की दूरी पर हैं, ताकि एक जैसे कार्ड पास-पास न दिखें
-const slides = [
-  'Esha Gunjekar', 'Prateek Jangid', 'Pruthiviraj Asula', 'Somenath Pal', 'Dharshini Balasundaram', 'Lochan', 'Kshitij Nimje',
-  'Arpit Khare', 'Darsh Parikh', 'Dipankar Paul', 'Laxmi Priya', 'Manjiri Pund', 'SAI KUSHAL R', 'K Sai Deepak', 'Bhagvendra Singh Parihar',
-].map((name) => all.find((c) => c.name === name));
-
-// 2 बड़े quote कार्ड: पहला वाक्य बड़ा, बाकी छोटा, नीचे photo और कंपनी/कॉलेज का नाम
-const bigCards: Record<string, string> = { dharshinibalasundaram: 'CGI', saikushal594: 'UVCE' };
-const place = (f: any): string | undefined => bigCards[f.id];
-const sentences = (quote: string) => {
-  const [first, ...more] = quote.split(/(?<=\.) (?:… )?/);
-  return [first, more.join(' ')];
-};
+import { APPLY_URL } from '../data/site';
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <!-- Satoshi: Fontshare (ITF Free Font License); variable font (@1), एक ही फ़ाइल में सारे weight -->
-    <link rel="preconnect" href="https://api.fontshare.com" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CodeKaro: 1-on-1 Developer Mentorship</title>
-    <meta name="description" content="1-on-1 mentorship in Frontend, Backend and GenAI with placement assistance." />
-  </head>
-  <body>
-    <header class="frame topbar">
-      <a class="logo" href="#top">Codekaro</a>
-      <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu-links"><i></i><i></i></button>
-      <div class="menu-links" id="menu-links">
-        {/* बाईं तरफ़ के लिंक, logo के बाद */}
-        <a href="#how">Mentorship</a>
-        <a class="left-end" href="#feedback">Alumni</a>
-        <a class="login" href={LOGIN_URL}>Login</a>
+<Layout title="CodeKaro: 1-on-1 Developer Mentorship" description="1-on-1 mentorship in Frontend, Backend and GenAI with placement assistance.">
+  <section class="frame reach">
+    <div class="reach-text">
+      <HeroNotch />
+      <h1>Get the tech career you deserve faster with personalized mentorship</h1>
+      <p>Learn 1-on-1 in Frontend, Backend or GenAI, get your work reviewed by a mentor, and prepare for interviews with placement assistance.</p>
+      <div class="reach-actions">
+        <PixelButton href={APPLY_URL}>Book a 1-on-1 call <span aria-hidden="true">→</span></PixelButton>
+        <a class="btn line" href="#feedback">Read student stories <span aria-hidden="true">→</span></a>
       </div>
-    </header>
+    </div>
+  </section>
 
-    <main id="top">
-      <section class="frame reach">
-        <div class="reach-text">
-          <div class="badge">
-            <span class="faces">{faces.map((id) => <img src={`/faces/${id}.webp`} alt="" width="28" height="28" />)}</span>
-            <span>15,700 developers mentored so far</span>
-          </div>
-          <h1>Get the tech career you deserve faster with personalized mentorship</h1>
-          <p>Learn 1-on-1 in Frontend, Backend or GenAI, get your work reviewed by a mentor, and prepare for interviews with placement assistance.</p>
-          <div class="reach-actions">
-            <PixelButton href={APPLY_URL}>Book a 1-on-1 call <span aria-hidden="true">→</span></PixelButton>
-            <a class="btn line" href="#feedback">Read student stories <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-      </section>
+  <HowItWorks />
+  <Mentorships />
 
-      <HowItWorks />
-      <Mentorships />
+  <Feedback />
+  <SalarySlider />
 
-      <section class="wrap block" id="feedback">
-        <div class="head stack">
-          <h2>What our students say</h2>
-          <p class="lead">Real words from people who have learned with Codekaro.</p>
-        </div>
-        <div class="masonry carousel" id="slides" role="region" aria-label="Student stories" tabindex="0">
-          {slides.map((f) => (
-            <figure class:list={['card', { video: f.thumb, move: f.from, big: place(f) }]}>
-              {f.thumb && (
-                <a class="thumb" href={f.video || undefined} target="_blank" rel="noopener">
-                  <img src={`/stories/${f.thumb}.webp`} alt={f.alt} width="640" height="360" loading="lazy" />
-                  <span class="play" aria-hidden="true" />
-                </a>
-              )}
-              {f.from && (
-                <>
-                  <p class="result">{f.headline}</p>
-                  <p class="story">{f.text}</p>
-                  <div class="band">
-                    {f.companies.map((co: { name: string }, i: number) => (
-                      <>
-                        {i > 0 && <span class="arrow" aria-hidden="true">»</span>}
-                        <span>{co.name}</span>
-                      </>
-                    ))}
-                  </div>
-                </>
-              )}
-              {f.quote && (place(f) ? (
-                <blockquote>
-                  <span class="mark-open" aria-hidden="true">“</span>
-                  <p class:list={['say', { long: sentences(f.quote)[0].length > 70 }]}>{sentences(f.quote)[0]}</p>
-                  <p>{sentences(f.quote)[1]}</p>
-                </blockquote>
-              ) : <blockquote>{f.quote}</blockquote>)}
-              <figcaption>
-                <img class="avatar" src={f.photo ? `/stories/${f.photo}.webp` : `/feedback/${f.id}.jpg`} alt="" width="48" height="48" loading="lazy" />
-                <span>
-                  {f.id ? <a href={`https://www.linkedin.com/in/${f.id}/`} target="_blank" rel="noopener">{f.name}</a> : <b>{f.name}</b>}
-                  <small>{place(f) ? f.role.split(' at ')[0] : f.role}</small>
-                </span>
-                {place(f) && <span class="place">{place(f)}</span>}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <SalarySlider />
-
-      <section class="wrap block faq" id="faq">
-        <div class="faq-box">
-          <h2>Frequently asked questions</h2>
-          <div class="faq-list">
-            {faqs.map((f, i) => (
-              <details name="faq" open={i === 0}>
-                <summary>{f.q}</summary>
-                <p set:html={f.a} />
-              </details>
-            ))}
-          </div>
-          <p class="faq-mail">Have another question? Write to us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-        </div>
-      </section>
-
-      <section class="wrap cta">
-        <h2>Your next role starts here</h2>
-        <p class="lead">Tell us where you want to go.</p>
-        <a class="btn large" href={APPLY_URL}>Apply for mentorship</a>
-      </section>
-    </main>
-
-    <footer class="wrap">
-      <span class="logo">Codekaro</span>
-      <a href="#mentorships">Programs</a>
-      <a href="#feedback">Feedback</a>
-      <a href="#faq">FAQ</a>
-    </footer>
-    <script>
-      const menu = document.querySelector<HTMLButtonElement>('.menu');
-      const setMenu = (open: boolean) => menu?.setAttribute('aria-expanded', String(open));
-      menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
-      document.getElementById('menu-links')?.addEventListener('click', () => setMenu(false));
-      document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape' || menu?.getAttribute('aria-expanded') !== 'true') return;
-        setMenu(false);
-        menu.focus();
-      });
-
-      // testimonials अपने आप बाईं ओर चलते हैं। mouse या scroll से नहीं रुकते; सिर्फ़ कीबोर्ड focus और उँगली से रुकते हैं; reduced motion पर सिर्फ़ हाथ से चलते हैं
-      const slides = document.getElementById('slides');
-      if (slides && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const SPEED = 40; // px प्रति सेकंड
-        const cards = [...slides.children] as HTMLElement[];
-        // दूसरी copy, ताकि आख़िरी card के बाद बिना झटके पहला आ जाए
-        const copies = cards.map((c) => {
-          const copy = c.cloneNode(true) as HTMLElement;
-          copy.setAttribute('aria-hidden', 'true');
-          copy.querySelectorAll('a').forEach((a) => (a.tabIndex = -1));
-          return copy;
-        });
-        slides.append(...copies);
-
-        let x = 0, set = 0, last = 0, frame = 0, touching = false, holdTill = 0;
-        const hold = () => (holdTill = performance.now() + 2000);
-        const tick = (now: number) => {
-          const dt = Math.min(50, now - last);
-          last = now;
-          const loop = copies[0].offsetLeft - cards[0].offsetLeft;
-          if (touching || now < holdTill || slides.matches(':focus-visible, :has(:focus-visible)')) x = slides.scrollLeft;
-          else {
-            if (Math.abs(slides.scrollLeft - set) > 1) x = slides.scrollLeft; // trackpad से खिसकाया, वहीं से आगे चलो
-            x += (SPEED * dt) / 1000;
-            if (x >= loop) x -= loop;
-            slides.scrollLeft = x;
-            set = slides.scrollLeft;
-          }
-          frame = requestAnimationFrame(tick);
-        };
-        slides.addEventListener('touchstart', () => { touching = true; }, { passive: true });
-        for (const end of ['touchend', 'touchcancel']) slides.addEventListener(end, () => { touching = false; hold(); });
-        // screen पर दिखने पर ही चले
-        new IntersectionObserver(([e]) => {
-          cancelAnimationFrame(frame);
-          if (!e.isIntersecting) return;
-          last = performance.now();
-          x = slides.scrollLeft;
-          frame = requestAnimationFrame(tick);
-        }).observe(slides);
-      }
-    </script>
-  </body>
-</html>
+  <Faq />
+</Layout>

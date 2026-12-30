@@ -2,21 +2,30 @@
 // bento: mentorship कैसे चलती है। roadmap सिर्फ़ नमूना है, असली data नहीं
 // Onboarding की call: student बोल रही है, mentor सुन रहे हैं
 const seats = [{ name: 'Mentor', clip: 'ashish-call' }, { name: 'Student', clip: 'student-call', talking: true }];
-// Placement बॉक्स: students की list ऊपर सरकती है; बीच में जो रुके वह बारी-बारी से 2 में से एक mentor से जुड़ता है
+// Placement बॉक्स: अभी interview calendar दिखता है। students-mentors वाला animation वापस लाने के लिए इसे true करें
+const showMatch = false;
+// नमूने की तारीख़ें, असली booking नहीं
+const days = [
+  { date: 'Jan 11', day: 'Mon', title: ['Resume', 'optimization'], time: '2:30 - 3:30 PM', join: 'Join session' },
+  { date: 'Jan 12', day: 'Tue', title: ['Mock', 'interview R1'], time: '3:30 - 4:30 PM' },
+];
+// animation: students की list ऊपर सरकती है; बीच में जो रुके वह बारी-बारी से 2 में से एक mentor से जुड़ता है
 const mentors = [1, 2].map((n) => `/mentors/mentor-${n}.webp?v=3`);
 const students = ['/students/akhila-cheryala.webp', '/students/arpan-samuel-topno.webp', '/stories/esha-gunjekar-avatar.webp', '/stories/pruthiviraj-asula-avatar.webp', '/stories/laxmi-priya-avatar.webp', '/stories/arpit-khare-avatar.webp', '/feedback/manjiripund.jpg', '/feedback/bhagvendra-singh.jpg'];
 // बीच से कितनी जगह दूर: 0 = बीच में, -1 = एक ऊपर (नीचे script में भी यही)
 const away = (i: number, now: number, n: number) => ((i - now + n + n / 2) % n) - n / 2;
 // 252px ऊँचे नक्शे में बीच वाला student 126 पर, mentors 72 और 180 पर
 const links = [72, 180].map((to) => `M0 126C50 126 50 ${to} 100 ${to}`);
-// referral box का card stack: students के अपने शब्द (feedback sheet से)। इनमें referral का दावा नहीं है
+// referral box का card stack: कौन कहाँ पहुँचा (site.ts की stories से; Prince की जानकारी और Pruthiviraj के 3 offers Ashish ने बताए)। असली referral की जानकारी मिले तभी "got referred" लिखें
 const notes = [
-  { id: 'ashish-mehta', name: 'Ashish Mehta', quote: ['Mentor Ashish Shukla really made', 'complex concepts easy', 'for me to learn…'] },
-  { id: 'shravani-shinde', name: 'Shravani Shinde', quote: ['…transforming', 'my perspective', 'on website design and structure'] },
-  { id: 'keerthana-nevuri', name: 'Keerthana Nevuri', quote: ['The assignments added', 'more fun', 'to the ride'] },
-  { id: 'vinod-kumar', name: 'Vinod Kumar', quote: ['Big thanks to Ashish Shukla for the', 'valuable insights', 'and hands-on training.'] },
+  // TODO: photo मिलने पर initials हटाकर id: 'gaurav-patil' लिखें और public/stories/gaurav-patil-avatar.webp रखें। 3 referrals की पुष्टि Ashish ने की
+  { initials: 'GP', name: 'Gaurav Patil', got: '3 referrals', role: 'Bootcamp student' },
+  { id: 'pruthiviraj-asula', name: 'Pruthiviraj Asula', got: '3 offers', role: 'Senior Consultant' },
+  { id: 'prince-thakur', name: 'Prince Nandu Thakur', company: 'TCS', role: 'Backend Engineer' },
+  { id: 'laxmi-priya', name: 'Laxmi Priya', company: 'Freshworks', role: 'Product Specialist' },
+  { id: 'esha-gunjekar', name: 'Esha Gunjekar', company: 'Barclays', role: 'Intern' },
 ];
-// stack में i-वें card की जगह; चौथा card छिपा रहता है (नीचे script में भी यही)
+// stack में i-वें card की जगह; तीन से ज़्यादा हों तो बाकी छिपे रहते हैं (नीचे script में भी यही)
 const place = (i: number) => `z-index:${9 - i}; opacity:${i > 2 ? 0 : 1}; transform:translateY(${-i * 9}px) scale(${1 - i * 0.055});`;
 // backend track का नमूना रास्ता
 const stops = [
@@ -64,7 +73,7 @@ const stops = [
         <path class="flag" d="M331 27H360L352 37L360 47H331Z" />
         <path class="pole" d="M330 70V25" />
       </svg>
-      <p class="tracks-line">3 tracks <span>Frontend, Backend, GenAI</span></p>
+      <p class="fit-line">Built around you <span>Your level, your hours, your goal</span></p>
     </li>
 
     <li class="cell wide prep">
@@ -72,7 +81,20 @@ const stops = [
         <h3>Placement assistance <span>and interview prep</span></h3>
         <p>Mock interviews with a mentor and detailed feedback, so you make your mistakes here, not in the real interview.</p>
       </div>
-      <div class="match" aria-hidden="true">
+      {!showMatch && (
+        <div class="cal" aria-hidden="true">
+          {days.map((d) => (
+            <div class="day">
+              <p class="date">{d.date}</p>
+              <div class="slot">
+                <b>{d.title[0]}<br />{d.title[1]}</b><time>{d.day}, {d.time}</time>
+                {d.join && <span class="join"><svg viewBox="0 0 24 24"><path d="M4 3l6.2 17 2.6-7.2L20 10.2z" /></svg>{d.join}</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {showMatch && <div class="match" aria-hidden="true">
         <p class="ends"><span>Students</span><span>Mentors</span></p>
         <div class="map">
           <div class="reel">{students.map((src, i) => <img src={src} alt="" width="60" height="60" style={`--away:${away(i, 0, students.length)}`} class:list={{ on: i === 0, far: Math.abs(away(i, 0, students.length)) > 2 }} />)}</div>
@@ -82,7 +104,7 @@ const stops = [
           </div>
           <div class="mentors">{mentors.map((src, i) => <img class:list={{ on: i === 0 }} src={src} alt="" width="76" height="76" loading="lazy" />)}</div>
         </div>
-      </div>
+      </div>}
     </li>
 
     <li class="cell refer">
@@ -93,8 +115,8 @@ const stops = [
       <div class="stack-notes">
         {notes.map((n, i) => (
           <figure class="note" style={place(i)}>
-            <figcaption><img src={`/students/${n.id}.webp`} alt="" width="40" height="40" loading="lazy" />{n.name}</figcaption>
-            <blockquote>{n.quote[0]} <mark>{n.quote[1]}</mark> {n.quote[2]}</blockquote>
+            <figcaption>{n.initials ? <i class="initials" aria-hidden="true">{n.initials}</i> : <img src={`/stories/${n.id}-avatar.webp`} alt="" width="48" height="48" loading="lazy" />}<span>{n.name}<small>{n.role}</small></span></figcaption>
+            <p>{n.got ? 'Got' : 'Joined'} <b>{n.got ?? n.company}</b></p>
           </figure>
         ))}
       </div>
@@ -162,7 +184,7 @@ const stops = [
       clearInterval(matchTimer);
       if (!e.isIntersecting) return;
       timer = window.setInterval(shuffle, 3500);
-      matchTimer = window.setInterval(match, 3200);
+      if (reel.length) matchTimer = window.setInterval(match, 3200);
     }).observe(how);
   }
 </script>
@@ -170,11 +192,11 @@ const stops = [
 <style>
   /* बाकी page जैसा: काला background, अलग-अलग बॉक्स 1px border के साथ, page की side लाइनों से अंदर; text के साइज़ testimonials और FAQ के बराबर */
   .middle { text-align:center; margin-bottom:56px; }
-  .middle h2 { font-family:"Source Serif 4 Variable", Georgia, serif; font-size:34px; font-weight:400; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+  .middle h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
   #how { padding-top:104px; }
   .head.middle .lead { margin-top:8px; }
   .bento { display:grid; gap:16px; list-style:none; }
-  .cell { position:relative; display:flex; flex-direction:column; min-width:0; min-height:300px; padding:24px; overflow:hidden; border:1px solid var(--line); --dot:3px; background:#040404 url(/dither.webp) var(--at, 0 0) / calc(256 * var(--dot)) auto; image-rendering:pixelated; }
+  .cell { position:relative; display:flex; flex-direction:column; min-width:0; min-height:300px; padding:24px; overflow:hidden; border:1px solid var(--line); --dot:3px; background:var(--panel) var(--dither) var(--at, 0 0) / calc(256 * var(--dot)) auto; image-rendering:pixelated; }
   @media (min-resolution:2dppx) { .cell { --dot:2.5px; } }
   .cell img { image-rendering:auto; }
   /* हर बॉक्स में dither का अलग हिस्सा, ताकि चारों एक जैसे न दिखें */
@@ -184,7 +206,7 @@ const stops = [
   .copy { position:relative; }
   /* चारों बॉक्स का title एक ही साइज़: section heading (42) और text (15) के बीच */
   h3 { font-size:22px; line-height:1.25; letter-spacing:-.025em; }
-  h3 span, .tracks-line span { display:block; color:var(--faint); }
+  h3 span, .fit-line span { display:block; color:var(--faint); }
   .copy p { max-width:320px; margin-top:8px; font-size:15px; }
   svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 
@@ -213,10 +235,32 @@ const stops = [
   .road text { fill:var(--faint); stroke:none; font-size:18px; }
   .road .now text { fill:var(--text); }
   .road .sub, .road .now .sub { fill:var(--faint); font-size:15px; }
-  .tracks-line { position:relative; margin-top:auto; color:var(--text); font-size:17px; font-weight:500; line-height:1.4; }
-  .tracks-line span { font-size:14px; font-weight:400; }
+  .fit-line { position:relative; margin-top:auto; color:var(--text); font-size:17px; font-weight:500; line-height:1.4; }
+  .fit-line span { font-size:14px; font-weight:400; }
 
-  /* Placement: students से mentors की mapping */
+  /* Placement: दो दिन का calendar, पहले resume, फिर mock interview। रंग गहरे हैं ताकि काले पर चुभें नहीं और सफ़ेद text साफ़ पढ़ा जाए */
+  .cal { --top:76px; --slot:124px; container-type:inline-size; order:-1; display:grid; grid-template-columns:1fr 1fr; height:336px; margin:-24px 0 20px; }
+  .day { position:relative; min-width:0; }
+  /* दिनों के बीच की dashed लाइनें, ऊपर-नीचे घुलती हुई */
+  .day::before, .day:last-child::after { content:""; position:absolute; inset:0 auto 0 0; width:1px; background:repeating-linear-gradient(#808080 0 7px, transparent 7px 14px); -webkit-mask-image:linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image:linear-gradient(transparent, #000 20%, #000 80%, transparent); }
+  .day:last-child::after { left:auto; right:0; }
+  .date { padding-top:32px; color:var(--day1); font-size:13px; font-weight:500; line-height:20px; letter-spacing:.06em; text-align:center; text-transform:uppercase; }
+  .day + .day .date { color:var(--day2); }
+  .slot { position:absolute; z-index:1; top:var(--top); left:0; right:0; height:var(--slot); padding:14px; background:#bf4a17; color:#fff; font-size:13px; line-height:18px; }
+  .day + .day .slot { top:calc(var(--top) + var(--slot)); background:#2450c4; }
+  .slot b, .slot time { display:block; }
+  .slot b { font-size:15px; font-weight:500; line-height:20px; letter-spacing:-.01em; }
+  .slot time { margin-top:2px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .slot > .join { position:absolute; bottom:8px; left:26px; padding:7px 12px; background:#fff; color:#000; font-weight:500; white-space:nowrap; box-shadow:0 8px 24px rgb(0 0 0 / .45); }
+  .join svg { position:absolute; top:-10px; left:-14px; width:24px; height:24px; fill:#000; stroke:#fff; stroke-width:1.6; }
+
+  /* पतले column में text एक-एक लाइन में रहे, ताकि button समय को न ढके */
+  @container (max-width:300px) { .slot { padding:12px 10px; font-size:12px; white-space:nowrap; } .slot b { font-size:13px; letter-spacing:-.02em; } .slot > .join { left:16px; padding-inline:8px; } }
+
+  /* सबसे पतले column में दिन और समय एक ही लाइन में अंदर रहें */
+  @container (max-width:265px) { .slot { padding-inline:8px; } .slot time { font-size:clamp(10px, 4.5cqi, 12px); letter-spacing:-.02em; font-variant-numeric:normal; } }
+
+  /* Placement का छिपा हुआ animation (showMatch): students से mentors की mapping */
   .match { order:-1; margin-bottom:28px; }
   .prep .copy { margin-top:auto; }
   .ends { display:flex; justify-content:space-between; margin-bottom:24px; color:var(--faint); font-size:13px; line-height:20px; }
@@ -239,14 +283,15 @@ const stops = [
 
   /* Referrals: एक के पीछे एक रखे cards */
   .stack-notes { display:grid; margin-top:auto; padding-top:32px; }
-  .note { grid-area:1 / 1; min-width:0; padding:16px; border:1px solid var(--line); background:var(--bg); transform-origin:top center; }
-  .note figcaption { margin:0; display:flex; align-items:center; gap:10px; color:var(--text); font-size:15px; font-weight:500; }
-  .note img { width:40px; height:40px; border-radius:50%; object-fit:cover; }
-  .note blockquote { margin-top:10px; color:var(--muted); font-size:14px; line-height:1.7; }
-  mark { padding:2px 6px; background:var(--ghost-hover); color:var(--text); }
+  .note { grid-area:1 / 1; min-width:0; border:1px solid var(--line); background:var(--bg); transform-origin:top center; }
+  .note figcaption { display:flex; align-items:center; gap:14px; margin:0; padding:16px; color:var(--text); font-size:16px; font-weight:500; line-height:1.35; }
+  .note img { flex:none; width:48px; height:48px; border-radius:50%; object-fit:cover; }
+  .initials { display:grid; flex:none; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--chip); font-size:16px; font-style:normal; line-height:1; }
+  .note small { display:block; margin-top:2px; color:var(--faint); font-size:14px; font-weight:400; }
+  /* नीचे की पट्टी पूरी चौड़ाई में: बाएँ "Joined", दाएँ company */
+  .note p { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:12px 16px; background:var(--ghost); color:var(--faint); font-size:14px; line-height:24px; }
+  .note b { color:var(--text); font-size:15px; font-weight:500; letter-spacing:-.015em; }
 
-  /* छोटा laptop: बाईं तरफ़ का text पतला, ताकि mapping को जगह मिले */
-  @media (min-width:1024px) and (max-width:1279px) { .prep .copy, .prep .copy p { max-width:215px; } .prep .match { width:calc(100% - 295px); } }
   @media (min-width:700px) and (max-width:1023px) { .bento { grid-template-columns:1fr 1fr; } .seats { margin-block:auto; } }
   @media (min-width:1024px) {
     #how { padding-top:144px; }
@@ -259,7 +304,10 @@ const stops = [
     .plan .copy p { max-width:270px; }
     h3 { font-size:var(--h3-cell); }
     .prep .copy p { max-width:270px; }
+    .cal { position:absolute; inset:0 28px 0 auto; width:min(340px, 100% - 336px); height:auto; margin:0; }
     /* बाईं तरफ़ text 270px का है, mapping बची हुई जगह में */
     .match { position:absolute; inset:28px 28px 28px auto; display:flex; flex-direction:column; justify-content:space-between; width:min(270px, 100% - 350px); margin:0; }
   }
+  /* छोटा laptop: बाईं तरफ़ का text पतला, ताकि mapping को जगह मिले */
+  @media (min-width:1024px) and (max-width:1279px) { .prep .copy, .prep .copy p { max-width:215px; } .prep .match { width:calc(100% - 295px); } .prep .cal { width:calc(100% - 280px); } }
 </style>

@@ -113,7 +113,7 @@ const hike = hikeFor(START);
 <style>
   #salary { padding-top:104px; }
   .top { margin-bottom:40px; text-align:center; }
-  h2 { font-family:"Source Serif 4 Variable", Georgia, serif; font-size:34px; font-weight:400; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+  h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
   .top .lead { margin-top:8px; text-wrap:balance; }
 
   .calc { max-width:760px; margin-inline:auto; font-variant-numeric:tabular-nums; }
@@ -122,10 +122,10 @@ const hike = hikeFor(START);
   .amount { font-size:20px; font-weight:500; letter-spacing:-.02em; color:var(--text); }
 
   /* hero के बटन जैसे pixel: 3px का खाना + 1px की जगह */
-  .bar { --x:calc(7px + var(--p) * (100% - 14px)); position:relative; height:56px; margin-top:16px; border:1px solid var(--line); background:#1c1c1c; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
-  .bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 3px, #000 3px 4px), repeating-linear-gradient(0deg, transparent 0 3px, #000 3px 4px); pointer-events:none; }
-  .fill { position:absolute; inset:0 auto 0 0; width:var(--x); background:linear-gradient(90deg, #5a2410, #ee622a); }
-  .grip { position:absolute; z-index:1; top:50%; left:var(--x); width:6px; height:32px; margin:-16px 0 0 -3px; background:#fff; box-shadow:0 0 0 4px #000; transition:transform .2s cubic-bezier(.2, .8, .2, 1); pointer-events:none; }
+  .bar { --x:calc(7px + var(--p) * (100% - 14px)); position:relative; height:56px; margin-top:16px; border:1px solid var(--line); background:var(--track); cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+  .bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 3px, var(--bg) 3px 4px), repeating-linear-gradient(0deg, transparent 0 3px, var(--bg) 3px 4px); pointer-events:none; }
+  .fill { position:absolute; inset:0 auto 0 0; width:var(--x); background:linear-gradient(90deg, var(--fill), var(--text)); }
+  .grip { position:absolute; z-index:1; top:50%; left:var(--x); width:6px; height:32px; margin:-16px 0 0 -3px; background:var(--text); box-shadow:0 0 0 4px var(--bg); transition:transform .2s cubic-bezier(.2, .8, .2, 1); pointer-events:none; }
   .bar:hover .grip { transform:scaleY(1.2); }
   .bar.held { cursor:grabbing; }
   .bar.held .grip { transform:scale(1.35, 1.45); }

@@ -1,0 +1,81 @@
+---
+// 12 हफ़्ते का नक्शा: लैपटॉप पर हर चरण की एक row, बाईं तरफ़ text और दाईं तरफ़ 12 हफ़्तों की पट्टी; छोटी screen पर ऊपर से नीचे।
+// weeks = [पहला, आख़िरी]। 1023px तक हर चरण में 12 खानों की छोटी पट्टी दिखती है
+const total = 12;
+const { stages } = Astro.props as { stages: { id: string; name: string; text: string; weeks: [number, number] }[] };
+const label = ([a, b]: [number, number]) => (a === b ? `Week ${a}` : `Weeks ${a} to ${b}`);
+const all = Array.from({ length: total }, (_, i) => i + 1);
+---
+
+<section class="wrap block" id="timeline">
+  <div class="title">
+    <h2>Your three months at a glance</h2>
+    <p class="lead">What you will be doing, and when. This is the usual pace, and we adjust it to you on the onboarding call.</p>
+  </div>
+
+  <div class="chart">
+    <div class="scale" aria-hidden="true">
+      {[1, 2, 3].map((m) => <p class="month">Month {m}</p>)}
+      {all.map((w) => <span>{w}</span>)}
+    </div>
+    <ol>
+      {stages.map((s) => (
+        <li class={s.id} style={`--from:${s.weeks[0]}; --span:${s.weeks[1] - s.weeks[0] + 1}`}>
+          <div class="copy">
+            <p class="when">{label(s.weeks)}</p>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </div>
+          <div class="cells" aria-hidden="true">{all.map((w) => <i class:list={{ on: w >= s.weeks[0] && w <= s.weeks[1] }} />)}</div>
+          <div class="track"><p class="bar">{label(s.weeks)}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  #timeline { padding-top:104px; }
+  .title { margin-bottom:56px; text-align:center; }
+  h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+  .lead { max-width:560px; margin:8px auto 0; text-wrap:balance; }
+  h3 { font-size:22px; line-height:1.25; letter-spacing:-.025em; }
+  ol { list-style:none; }
+  .onboarding { --tone:#fff; --ink:#000; }
+  .learning { --tone:#2450c4; --ink:#fff; }
+  .interview { --tone:#5fc583; --ink:#000; }
+  .copy > p:last-child { margin-top:8px; text-wrap:pretty; }
+
+  @media (max-width:1023px) {
+    .scale, .track { display:none; }
+    ol > li { position:relative; padding:0 0 56px 32px; }
+    ol > li:last-child { padding-bottom:0; }
+    ol > li::before { content:""; position:absolute; top:12px; bottom:-12px; left:5px; width:1px; background:var(--outline); }
+    ol > li:last-child::before { display:none; }
+    ol > li::after { content:""; position:absolute; top:5px; left:0; width:11px; height:11px; background:var(--tone); box-shadow:0 0 0 5px var(--bg); }
+    .when { color:var(--faint); font-size:14px; line-height:21px; }
+    h3 { margin-top:4px; }
+    .copy > p:last-child { max-width:520px; }
+    .cells { display:grid; grid-template-columns:repeat(12, 1fr); gap:2px; margin-top:20px; }
+    .cells i { height:12px; background:var(--ghost); }
+    .cells .on { background:var(--tone); }
+  }
+
+  @media (min-width:1024px) {
+    #timeline { padding-top:144px; }
+    .title { margin-bottom:72px; }
+    h2 { font-size:var(--h2); }
+    h3 { font-size:var(--h3-cell); }
+    .when, .cells { display:none; }
+    .scale, ol > li { display:grid; grid-template-columns:320px repeat(12, minmax(0, 1fr)); }
+    .scale { row-gap:4px; color:var(--faint); font-size:14px; line-height:20px; font-variant-numeric:tabular-nums; }
+    .month { grid-column:span 4; color:var(--text); font-weight:500; }
+    .month:first-child, .month + span { grid-column-start:2; }
+    .month:first-child { grid-column-end:span 4; }
+    ol { display:grid; gap:56px; margin-top:28px; }
+    .copy { padding-right:48px; }
+    .track { grid-column:2 / -1; display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); align-self:start; background:var(--ghost); }
+    .bar { grid-column:var(--from) / span var(--span); height:48px; padding-inline:12px; background:var(--tone); color:var(--ink); font-size:14px; font-weight:500; line-height:48px; white-space:nowrap; }
+  }
+  @media (min-width:1024px) and (max-width:1279px) { .scale, ol > li { grid-template-columns:270px repeat(12, minmax(0, 1fr)); } .copy { padding-right:32px; } .bar { padding-inline:8px; font-size:13px; } }
+</style>

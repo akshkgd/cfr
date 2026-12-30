@@ -1,5 +1,5 @@
 ---
-// छोटे-छोटे pixel से बना नारंगी बटन: pointer के आसपास के pixel चमकते हैं, दबाने पर लहर फैलती है
+// छोटे-छोटे pixel से बना सफ़ेद बटन: pointer के आसपास के pixel चमकते हैं, दबाने पर लहर फैलती है
 const { href } = Astro.props;
 ---
 
@@ -20,7 +20,7 @@ const { href } = Astro.props;
 
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#ffd9c2';
+      ctx.fillStyle = '#8c8c8c';
       level.forEach((v, i) => {
         ctx.globalAlpha = Math.min(v, 0.5);
         ctx.fillRect((i % cols) * TILE, Math.floor(i / cols) * TILE, TILE - 1, TILE - 1);
@@ -83,9 +83,8 @@ const { href } = Astro.props;
 </script>
 
 <style>
-  /* नारंगी वही है जो mentorship की images में है; सफ़ेद text पढ़ा जाए, इसलिए हल्की छाया है और pixel ज़्यादा हल्के नहीं होते */
-  .pixel { position:relative; isolation:isolate; overflow:hidden; background:#ee622a; color:#fff; text-shadow:0 1px 2px rgb(110 34 4 / .55); font-weight:500; }
-  .pixel:hover { background:#ee622a; }
+  .pixel { position:relative; isolation:isolate; overflow:hidden; background:var(--btn); color:var(--bg); font-weight:500; }
+  .pixel:hover { background:var(--btn); }
   canvas { position:absolute; z-index:-1; inset:0; width:100%; height:100%; pointer-events:none; }
 </style>
 

@@ -1,0 +1,105 @@
+---
+// students की बातें: अपने आप चलता carousel
+import { feedback, stories } from '../data/site';
+
+const all: any[] = [...stories, ...feedback];
+// testimonial carousel का क्रम। वीडियो, hike और बड़े quote के 2-2 कार्ड
+// loop में आधे-आधे चक्कर की दूरी पर हैं, ताकि एक जैसे कार्ड पास-पास न दिखें
+const loop = [
+  'Esha Gunjekar', 'Prateek Jangid', 'Pruthiviraj Asula', 'Somenath Pal', 'Dharshini Balasundaram', 'Lochan', 'Kshitij Nimje',
+  'Arpit Khare', 'Darsh Parikh', 'Dipankar Paul', 'Laxmi Priya', 'Manjiri Pund', 'SAI KUSHAL R', 'K Sai Deepak', 'Bhagvendra Singh Parihar',
+];
+// names दें तो सिर्फ़ वही कार्ड दिखते हैं
+const { names = loop, title = 'What our students say', lead = 'Real words from people who have learned with Codekaro.' } = Astro.props;
+const slides = names.map((name: string) => all.find((c) => c.name === name));
+
+// 2 बड़े quote कार्ड: पहला वाक्य बड़ा, बाकी छोटा
+const big = (f: any) => ['dharshinibalasundaram', 'saikushal594'].includes(f.id);
+const sentences = (quote: string) => {
+  const [first, ...more] = quote.split(/(?<=\.) (?:… )?/);
+  return [first, more.join(' ')];
+};
+---
+
+<section class="wrap block" id="feedback">
+  <div class="head stack">
+    <h2>{title}</h2>
+    <p class="lead">{lead}</p>
+  </div>
+  <div class="masonry carousel" id="slides" role="region" aria-label="Student stories" tabindex="0">
+    {slides.map((f) => (
+      <figure class:list={['card', { video: f.thumb, move: f.from, big: big(f) }]}>
+        {f.thumb && (
+          <a class="thumb" href={f.video || undefined} target="_blank" rel="noopener">
+            <img src={`/stories/${f.thumb}.webp`} alt={f.alt} width="640" height="360" loading="lazy" />
+            <span class="play" aria-hidden="true" />
+          </a>
+        )}
+        {f.from && (
+          <>
+            <p class="result">{f.headline}</p>
+            <p class="story">{f.text}</p>
+          </>
+        )}
+        {f.quote && (big(f) ? (
+          <blockquote>
+            <span class="mark-open" aria-hidden="true">“</span>
+            <p class:list={['say', { long: sentences(f.quote)[0].length > 70 }]}>{sentences(f.quote)[0]}</p>
+            <p>{sentences(f.quote)[1]}</p>
+          </blockquote>
+        ) : <blockquote>{f.quote}</blockquote>)}
+        <figcaption>
+          <img class="avatar" src={f.photo ? `/stories/${f.photo}.webp` : `/feedback/${f.id}.jpg`} alt="" width="48" height="48" loading="lazy" />
+          <span>
+            {f.id ? <a href={`https://www.linkedin.com/in/${f.id}/`} target="_blank" rel="noopener">{f.name}</a> : <b>{f.name}</b>}
+            <small>{f.role}</small>
+          </span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<script>
+  // testimonials अपने आप बाईं ओर चलते हैं। mouse या scroll से नहीं रुकते; सिर्फ़ कीबोर्ड focus और उँगली से रुकते हैं; reduced motion पर सिर्फ़ हाथ से चलते हैं
+  const slides = document.getElementById('slides');
+  if (slides && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const SPEED = 40; // px प्रति सेकंड
+    const cards = [...slides.children] as HTMLElement[];
+    // दूसरी copy, ताकि आख़िरी card के बाद बिना झटके पहला आ जाए
+    const copies = cards.map((c) => {
+      const copy = c.cloneNode(true) as HTMLElement;
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('a').forEach((a) => (a.tabIndex = -1));
+      return copy;
+    });
+    slides.append(...copies);
+
+    let x = 0, set = 0, last = 0, frame = 0, touching = false, holdTill = 0;
+    const hold = () => (holdTill = performance.now() + 2000);
+    const tick = (now: number) => {
+      const dt = Math.min(50, now - last);
+      last = now;
+      const loop = copies[0].offsetLeft - cards[0].offsetLeft;
+      if (touching || now < holdTill || slides.matches(':focus-visible, :has(:focus-visible)')) x = slides.scrollLeft;
+      else {
+        if (Math.abs(slides.scrollLeft - set) > 1) x = slides.scrollLeft; // trackpad से खिसकाया, वहीं से आगे चलो
+        x += (SPEED * dt) / 1000;
+        if (x >= loop) x -= loop;
+        slides.scrollLeft = x;
+        set = slides.scrollLeft;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    slides.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    for (const end of ['touchend', 'touchcancel']) slides.addEventListener(end, () => { touching = false; hold(); });
+    // screen पर दिखने पर ही चले
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      if (!e.isIntersecting) return;
+      last = performance.now();
+      x = slides.scrollLeft;
+      frame = requestAnimationFrame(tick);
+    }).observe(slides);
+  }
+</script>

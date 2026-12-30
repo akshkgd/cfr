@@ -1,0 +1,85 @@
+---
+// हर page का ढाँचा: head, navbar, footer
+import '@fontsource/cal-sans';
+import '@fontsource-variable/source-serif-4/opsz.css'; // serif headings
+import '../styles/global.css';
+import Footer from './Footer.astro';
+import { LOGIN_URL, programs } from '../data/site';
+
+// footer={false}: mentorship pages पर footer नहीं दिखता
+const { title, description, footer = true } = Astro.props;
+// home के बाहर navbar और footer के लिंक home के sections पर जाते हैं
+const home = Astro.url.pathname === '/' ? '' : '/';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Satoshi: Fontshare (ITF Free Font License); variable font (@1), एक ही फ़ाइल में सारे weight -->
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <header class="frame topbar">
+      <a class="logo" href={home || '#top'}>Codekaro</a>
+      <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu-links"><i></i><i></i></button>
+      <div class="menu-links" id="menu-links">
+        {/* बाईं तरफ़ के लिंक, logo के बाद */}
+        <div class="drop">
+          <button type="button" aria-expanded="false" aria-controls="mentorship-list">Mentorship <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></button>
+          <div class="drop-list" id="mentorship-list">
+            {/* जिसका page अभी नहीं बना, वह home के section पर जाती है */}
+            {programs.map((p) => <a href={p.more === '#' ? `${home}#mentorships` : p.more}>{p.name}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" /></svg></a>)}
+          </div>
+        </div>
+        <a class="left-end" href={`${home}#feedback`}>Alumni</a>
+        <a class="login" href={LOGIN_URL}>Login</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <slot />
+    </main>
+
+    {footer && <Footer home={home} />}
+    <slot name="bar" />
+    <script>
+      // ad या link से आए UTM पूरी visit तक याद रहते हैं, चाहे कोई किसी भी page पर उतरे
+      try {
+        const utm = [...new URLSearchParams(location.search)].filter(([k, v]) => /^utm_(source|medium|campaign|term|content)$/.test(k) && v);
+        if (utm.length) sessionStorage.setItem('ck-utm', JSON.stringify(Object.fromEntries(utm)));
+      } catch {}
+
+      const menu = document.querySelector<HTMLButtonElement>('.menu');
+      const setMenu = (open: boolean) => menu?.setAttribute('aria-expanded', String(open));
+      menu?.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+      document.getElementById('menu-links')?.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setMenu(false); });
+
+      // Mentorship की सूची: laptop पर hover या click से, मोबाइल पर tap से
+      const drop = document.querySelector<HTMLElement>('.drop')!;
+      const toggle = drop.querySelector('button')!;
+      const setDrop = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
+      const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+      const hovers = matchMedia('(hover: hover) and (min-width: 768px)');
+      drop.addEventListener('mouseenter', () => { if (hovers.matches) setDrop(true); });
+      drop.addEventListener('mouseleave', () => { if (hovers.matches) setDrop(false); });
+      // hover से खुली सूची mouse के click से बंद न हो (detail 0 = कीबोर्ड)
+      toggle.addEventListener('click', (e) => setDrop(hovers.matches && e.detail > 0 ? true : !isOpen()));
+      drop.addEventListener('focusout', (e) => { if (e.relatedTarget && !drop.contains(e.relatedTarget as Node)) setDrop(false); });
+      document.addEventListener('click', (e) => { if (!drop.contains(e.target as Node) || (e.target as Element).closest('.drop-list a')) setDrop(false); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !isOpen()) return;
+        if (drop.contains(document.activeElement)) toggle.focus();
+        setDrop(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || menu?.getAttribute('aria-expanded') !== 'true') return;
+        setMenu(false);
+        menu.focus();
+      });
+    </script>
+  </body>
+</html>
