@@ -8,7 +8,7 @@ import HowItWorks from '../components/HowItWorks.astro';
 import Layout from '../components/Layout.astro';
 import PixelButton from '../components/PixelButton.astro';
 import Pricing from '../components/Pricing.astro';
-import { APPLY_URL, details } from '../data/site';
+import { applyUrl, details } from '../data/site';
 
 const phases = [
   { name: 'Foundations', text: 'What Node.js is doing under the hood and how a request travels through Express, so everything you build on top makes sense.', topics: [['Node.js', 'What the runtime is really doing'], ['Express', 'Routing and request flow'], ['Middleware', 'What it does, and the order it runs in'], ['REST APIs', 'Ones other people can use without asking you']] },
@@ -38,7 +38,7 @@ const extras = [
       <h1>Backend Mentorship</h1>
       <p>Design APIs and services that hold up in production. You build with Node.js and Express, choose the right database, and practise system design until you can talk through trade-offs with confidence.</p>
       <div class="actions">
-        <PixelButton href={APPLY_URL}>Apply for mentorship <span aria-hidden="true">→</span></PixelButton>
+        <PixelButton href={applyUrl('backend_page', 'hero', 'backend')}>Apply for mentorship <span aria-hidden="true">→</span></PixelButton>
         <a class="btn line" href="#curriculum">See the curriculum <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -94,8 +94,8 @@ const extras = [
     names={['Arpit Khare', 'Pruthiviraj Asula', 'Esha Gunjekar', 'Laxmi Priya']}
   />
   <Faq skip={['Which track']} />
-  <Pricing name="Backend Mentorship" />
-  <ApplyBar slot="bar" hours="10 to 12 hours per week" length="3 to 4 months" />
+  <Pricing name="Backend Mentorship" program="backend" />
+  <ApplyBar slot="bar" program="backend" hours="10 to 12 hours per week" length="3 to 4 months" />
 </Layout>
 
 <style>

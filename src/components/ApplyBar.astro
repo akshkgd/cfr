@@ -1,7 +1,7 @@
 ---
 // course page के नीचे हमेशा दिखने वाली पट्टी: call back और Apply now; हफ़्ते के घंटे सिर्फ़ 768px से ऊपर
-import { APPLY_URL, CALLBACK_URL } from '../data/site';
-const { hours, length } = Astro.props;
+import { applyUrl, CALLBACK_URL } from '../data/site';
+const { hours, length, program } = Astro.props;
 ---
 
 <aside class="apply-bar" aria-label="Apply">
@@ -9,7 +9,7 @@ const { hours, length } = Astro.props;
     <p class="commit"><span>Your commitment</span> <b>{hours}</b> <i>for {length}</i></p>
     <div class="acts">
       <a class="btn line" href={CALLBACK_URL}>Request a call back</a>
-      <a class="btn" href={APPLY_URL}>Apply now <span aria-hidden="true">→</span></a>
+      <a class="btn" href={applyUrl(`${program}_page`, 'bottom_bar', program)}>Apply now <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </aside>

@@ -1,0 +1,64 @@
+---
+// Apply page: हीरो के tab वाले ही तीन सवाल। किस page और बटन से आए, यह address के UTM से form में जाता है
+import ApplyForm from '../components/ApplyForm.astro';
+import Layout from '../components/Layout.astro';
+import { CALL_PRICE, programs } from '../data/site';
+const names = Object.fromEntries(programs.map((p) => [p.id, p.name]));
+---
+
+<Layout title="Apply for mentorship | CodeKaro" description="Apply for Codekaro 1-on-1 mentorship. It starts with a 30-minute call about the challenges you are facing." footer={false}>
+  <section class="frame reach page">
+    <div class="intro">
+      <h1>We help developers move into ₹10&nbsp;to&nbsp;₹40&nbsp;LPA full stack roles without getting stuck in tutorial hell</h1>
+      <p>Once you apply, we get on a 30-minute call. We understand the challenges you are facing and help you get results.</p>
+      <p class="cost">The call costs {CALL_PRICE}.</p>
+    </div>
+    <div class="box" data-names={JSON.stringify(names)}>
+      <ApplyForm campaign="apply_page" />
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.box')!;
+  const names: Record<string, string> = JSON.parse(box.dataset.names!);
+  const params = new URLSearchParams(location.search);
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach((k) => {
+    const value = params.get(k);
+    if (value) box.querySelector<HTMLInputElement>(`[name=${k}]`)!.value = value.slice(0, 150);
+  });
+  const name = names[params.get('utm_content') ?? ''];
+  if (name) box.querySelector('[data-chosen]')!.textContent = `Apply for ${name}`;
+</script>
+
+<style>
+  /* laptop पर बाईं तरफ़ बात, दाईं तरफ़ सवाल; सब कुछ left aligned। मोबाइल पर एक के नीचे एक */
+  .page { display:grid; align-content:start; gap:40px; min-height:100svh; padding-block:108px 48px; border-bottom:0; text-align:left; }
+  /* title लंबा है (ashishshukla.dev/apply वाला), इसलिए बाकी pages के h1 से छोटा */
+  :global(:root main) .page h1 { margin-top:0; font-size:clamp(25px, 7vw, 32px); line-height:1.2; text-wrap:pretty; }
+  .page h1 + p { margin-inline:0; }
+  .cost { margin-top:12px; color:var(--text); font-size:18px; line-height:1.5; }
+
+  /* form यहाँ खुले page पर है, इसलिए हीरो के tab से बड़ा: सवाल 22px, input और बटन 52px */
+  .box :global(.apply) { position:relative; display:flex; flex-direction:column; }
+  .box :global(.apply .top) { position:static; order:3; min-height:24px; margin-top:16px; font-size:15px; line-height:24px; }
+  .box :global(.apply .dots) { position:absolute; top:9px; right:0; }
+  .box :global(.apply [data-chosen]) { margin-top:0; font-size:16px; line-height:24px; }
+  .box :global(.apply .q .ask) { margin-top:6px; font-size:22px; line-height:1.3; letter-spacing:-.02em; }
+  .box :global(.apply form input:not([type=hidden])) { height:52px; margin-top:18px; }
+  .box :global(.apply .tel i) { line-height:52px; }
+  .box :global(.apply .send) { height:52px; font-size:16px; }
+  .box :global(.apply :is(.err, .note)) { font-size:14px; line-height:20px; }
+
+  @media (min-width:900px) {
+    .page { position:relative; grid-template-columns:1fr 1fr; align-content:center; align-items:start; gap:80px; padding-block:60px 120px; }
+    /* बीच की लाइन, navbar से page के नीचे तक */
+    .page::before { content:""; position:absolute; top:60px; bottom:0; left:50%; width:1px; background:var(--line); }
+    :global(:root main) .page h1 { max-width:480px; font-size:clamp(30px, 2.5vw, 36px); }
+    .page h1 + p { max-width:440px; }
+    .box { min-height:290px; } /* सवाल बदलने पर ऊपर-नीचे न खिसके */
+  }
+  /* एक column में वही लाइन दोनों हिस्सों के बीच आड़ी, स्क्रीन के किनारों तक */
+  @media (max-width:899px) { .box { margin-inline:-20px; padding:40px 20px 0; border-top:1px solid var(--line); } }
+  @media (min-width:600px) and (max-width:899px) { .box :global(.apply) { max-width:460px; } }
+</style>

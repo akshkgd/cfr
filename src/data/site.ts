@@ -1,5 +1,7 @@
 // Landing page का content
-export const APPLY_URL = '#'; // TODO: असली apply / enquiry लिंक
+// Apply के हर बटन का अपना UTM: campaign = page, term = बटन, content = mentorship
+export const applyUrl = (page: string, button: string, program = '') =>
+  `/apply-now?${new URLSearchParams({ utm_source: 'codekaro', utm_medium: 'website', utm_campaign: page, utm_term: button, ...(program && { utm_content: program }) })}`;
 export const CALLBACK_URL = '#'; // TODO: call back माँगने का असली लिंक (form या WhatsApp)
 // discovery call का checkout; ashishshukla.dev/apply का form भी यही मान भेजता है
 export const CALL_PRICE = '₹99'; // checkout पर रकम बदले तो यहाँ भी बदलें

@@ -1,7 +1,7 @@
 ---
 // testimonials के नीचे: अभी की salary slider से चुनो, अनुमानित नया package दिखता है
 import PixelButton from './PixelButton.astro';
-import { APPLY_URL } from '../data/site';
+import { applyUrl } from '../data/site';
 import { hikeFor, packageFor } from '../data/hike';
 
 const MIN = 2, MAX = 30, START = 6; // LPA
@@ -33,7 +33,7 @@ const hike = hikeFor(START);
         <p class="sum" aria-hidden="true"><span>₹<span data-from>{low}</span></span> <i>to</i> <span>₹<span data-to>{high}</span> LPA</span></p>
         <output class="sr" for="ctc">₹{low} to ₹{high} lakh per year</output>
       </div>
-      <PixelButton href={APPLY_URL}>Apply for mentorship <span aria-hidden="true">→</span></PixelButton>
+      <PixelButton href={applyUrl('home_page', 'salary')}>Apply for mentorship <span aria-hidden="true">→</span></PixelButton>
     </div>
     <p class="note">An estimate based on a <span data-hike>{hike[0]}% to {hike[1]}%</span> hike, not a guarantee. Your actual offer depends on your skills, experience and interviews.</p>
   </div>

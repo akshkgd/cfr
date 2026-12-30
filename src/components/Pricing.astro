@@ -1,8 +1,8 @@
 ---
 // course page के सबसे आख़िर में pricing card। रकम data/site.ts के PRICE में है
 import PixelButton from './PixelButton.astro';
-import { APPLY_URL, PRICE, WHATSAPP_URL } from '../data/site';
-const { name } = Astro.props;
+import { applyUrl, PRICE, WHATSAPP_URL } from '../data/site';
+const { name, program } = Astro.props;
 const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 // सिर्फ़ वही बातें जो site पर पहले से लिखी हैं
@@ -23,7 +23,7 @@ const included = ['Onboarding on a 1-on-1 call', 'A curriculum made for you', 'C
         <div><dt>50% once you get placed</dt><dd>{rupees(PRICE / 2)}</dd></div>
       </dl>
       <div class="actions">
-        <PixelButton href={APPLY_URL}>Apply for mentorship <span aria-hidden="true">→</span></PixelButton>
+        <PixelButton href={applyUrl(`${program}_page`, 'pricing', program)}>Apply for mentorship <span aria-hidden="true">→</span></PixelButton>
         <a class="btn line" href={WHATSAPP_URL} target="_blank" rel="noopener">Ask on WhatsApp</a>
       </div>
     </div>
@@ -41,7 +41,7 @@ const included = ['Onboarding on a 1-on-1 call', 'A curriculum made for you', 'C
   .title { margin-bottom:40px; text-align:center; }
   h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; }
   .title .lead { margin:8px auto 0; }
-  .card { display:grid; max-width:880px; margin-inline:auto; padding:0; border:1px solid var(--line); border-radius:0; background:var(--panel); }
+  .card { display:grid; max-width:880px; margin-inline:auto; padding:0; border:1px solid var(--line); border-radius:0; --dot:3px; background:var(--panel) var(--dither) 0 0 / calc(256 * var(--dot)) auto; image-rendering:pixelated; }
   .half { padding:28px 24px; }
   .half + .half { border-top:1px solid var(--line); }
   .price { color:var(--text); font-size:40px; font-weight:500; line-height:1.1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }

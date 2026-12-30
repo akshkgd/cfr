@@ -1,6 +1,7 @@
 ---
 // हीरो का tab: बंद होने पर छोटी pill, दबाने पर उसी से card खुलता है। काम पूछकर mentorship दिखाता है, फिर वहीं apply form
-import { CALL_PRICE, CHECKOUT, programs } from '../data/site';
+import ApplyForm from './ApplyForm.astro';
+import { programs } from '../data/site';
 
 // testimonials में से students
 const faces = ['manjiripund', 'iamdipankarpaul', 'lochanchugh', 'saikushal594'];
@@ -35,35 +36,7 @@ const about: Record<string, string> = { frontend: 'React and production interfac
         <div class="options tall">{programs.map((p) => <button type="button" data-program={p.id} data-name={p.name}><span><b>{p.name}</b><small>{about[p.id]}</small></span><i aria-hidden="true">→</i></button>)}</div>
       </div>
       <div class="step" hidden>
-        <p class="top"><button class="back" type="button" data-prev>← Back</button> <span class="dots" role="img"><i></i><i></i><i></i></span></p>
-        <p class="why" data-chosen></p>
-        {/* GET form: checkout page ये मान address से पढ़ता है, /apply जैसे ही */}
-        <form action={CHECKOUT.url} method="get" novalidate>
-          {Object.entries(CHECKOUT.fields).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
-          <input type="hidden" name="utm_source" value="codekaro" />
-          <input type="hidden" name="utm_medium" value="website" />
-          <input type="hidden" name="utm_campaign" value="home_hero_tab" />
-          <input type="hidden" name="utm_term" />
-          <input type="hidden" name="utm_content" />
-          {/* एक बार में एक सवाल; दूसरे सवाल में पहले जवाब वाला नाम आता है */}
-          <div class="q">
-            <label class="ask" for="ap-name">What is your name?</label>
-            <input id="ap-name" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="err-name" />
-            <p class="err" id="err-name" hidden>Please enter your full name.</p>
-          </div>
-          <div class="q" hidden>
-            <label class="ask" for="ap-email">Thanks <span data-first></span>, enter your email ID</label>
-            <input id="ap-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="err-email" />
-            <p class="err" id="err-email" hidden>Please enter a valid email address.</p>
-          </div>
-          <div class="q" hidden>
-            <label class="ask" for="ap-phone">Enter your WhatsApp number</label>
-            <span class="tel"><i>+91</i><input id="ap-phone" name="phone" type="tel" autocomplete="tel-national" placeholder="10-digit number" aria-describedby="err-phone" /></span>
-            <p class="err" id="err-phone" hidden>Please enter a valid 10-digit phone number.</p>
-          </div>
-          <button class="send" type="submit"><span data-next>Next</span><span data-book hidden>Book discovery call at {CALL_PRICE}</span> <span aria-hidden="true">→</span></button>
-          <p class="note" hidden>A 30-minute call to understand your goals. You pay {CALL_PRICE} on the next page.</p>
-        </form>
+        <ApplyForm campaign="home_hero_tab" back />
       </div>
       <div class="step" hidden>
         <p class="top"><button class="back" type="button" data-to="0">← Back</button></p>
@@ -80,8 +53,8 @@ const about: Record<string, string> = { frontend: 'React and production interfac
   const sheet = notch.querySelector<HTMLElement>('.sheet')!;
   const steps = [...sheet.querySelectorAll<HTMLElement>('.step')];
   const count = notch.querySelector('.count')!;
-  const form = sheet.querySelector('form')!;
-  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const apply = document.getElementById('apply')!;
+  const setField = (name: string, value: string) => { apply.querySelector<HTMLInputElement>(`[name=${name}]`)!.value = value; };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let open = false;
 
@@ -128,80 +101,26 @@ const about: Record<string, string> = { frontend: 'React and production interfac
   };
 
   pill.addEventListener('click', () => toggle(true));
-  // form के तीन सवाल: नाम, email, WhatsApp number
-  const order = ['name', 'email', 'phone'];
-  const asks = [...form.querySelectorAll<HTMLElement>('.q')];
-  const dots = sheet.querySelector('.dots')!;
-  let at = 0;
-  const askNext = (n: number) => {
-    at = n;
-    const last = n === order.length - 1;
-    asks.forEach((el, i) => (el.hidden = i !== n));
-    [...dots.children].forEach((el, i) => { el.classList.toggle('on', i <= n); });
-    dots.setAttribute('aria-label', `Question ${n + 1} of ${order.length}`);
-    const first = field('name').value.trim().split(/\s+/)[0];
-    form.querySelector('[data-first]')!.textContent = first.charAt(0).toUpperCase() + first.slice(1);
-    form.querySelector<HTMLElement>('[data-next]')!.hidden = last;
-    form.querySelector<HTMLElement>('[data-book]')!.hidden = !last;
-    form.querySelector<HTMLElement>('.note')!.hidden = !last;
-    fit();
-    field(order[n]).focus({ preventScroll: true });
-  };
 
   sheet.addEventListener('click', (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('button');
     if (!el) return;
-    if ('prev' in el.dataset) { if (at) askNext(at - 1); else go(1); }
-    else if (el.dataset.to) go(Number(el.dataset.to));
+    if (el.dataset.to) go(Number(el.dataset.to));
     else if (el.dataset.role) {
       const fits = el.dataset.fits!.split(' ').filter(Boolean);
-      field('utm_term').value = el.dataset.role;
+      setField('utm_term', el.dataset.role);
       sheet.querySelectorAll<HTMLElement>('[data-program]').forEach((b) => (b.hidden = !fits.includes(b.dataset.program!)));
       go(fits.length ? 1 : 3);
     } else if (el.dataset.program) {
-      field('utm_content').value = el.dataset.program;
+      setField('utm_content', el.dataset.program);
       sheet.querySelector('[data-chosen]')!.textContent = `Apply for ${el.dataset.name}`;
       go(2);
-      askNext(0);
+      apply.dispatchEvent(new CustomEvent('apply:start'));
     }
   });
+  apply.addEventListener('apply:size', fit);
+  apply.addEventListener('apply:back', () => go(1));
 
-  // visitor किसी ad से आया हो तो उसका source, medium, campaign; term और content हमेशा ऊपर के दो जवाब
-  // form भेजते समय पढ़ते हैं, क्योंकि Layout इन्हें इस script के बाद save करता है
-  const setUtm = () => {
-    try {
-      const came = JSON.parse(sessionStorage.getItem('ck-utm') || '{}');
-      if (came.utm_source) ['utm_source', 'utm_medium', 'utm_campaign'].forEach((k) => (field(k).value = came[k] || ''));
-    } catch {}
-  };
-
-  // जाँच के नियम /apply जैसे
-  const digits = (v: string) => v.replace(/\D/g, '').replace(/^(91(?=\d{10}$)|0(?=\d{10}$))/, '');
-  const rules: Record<string, (v: string) => boolean> = {
-    name: (v) => v.length >= 2,
-    email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
-    phone: (v) => digits(v).length === 10,
-  };
-  const check = (name: string) => {
-    const input = field(name);
-    const ok = rules[name](input.value.trim());
-    input.setAttribute('aria-invalid', String(!ok));
-    document.getElementById(`err-${name}`)!.hidden = ok;
-    fit();
-    return ok;
-  };
-  order.forEach((name) => field(name).addEventListener('input', () => { if (field(name).getAttribute('aria-invalid') === 'true') check(name); }));
-  form.addEventListener('submit', (e) => {
-    // आख़िरी सवाल से पहले यही बटन (या Enter) अगला सवाल लाता है
-    if (!check(order[at])) { e.preventDefault(); field(order[at]).focus(); return; }
-    if (at < order.length - 1) { e.preventDefault(); askNext(at + 1); return; }
-    const wrong = order.findIndex((name) => !check(name));
-    if (wrong >= 0) { e.preventDefault(); askNext(wrong); return; }
-    field('name').value = field('name').value.trim();
-    field('email').value = field('email').value.trim();
-    field('phone').value = digits(field('phone').value);
-    setUtm();
-  });
 
   document.addEventListener('pointerdown', (e) => { if (open && !notch.contains(e.target as Node)) toggle(false); });
   document.addEventListener('keydown', (e) => { if (open && e.key === 'Escape') toggle(false, true); });
@@ -242,28 +161,11 @@ const about: Record<string, string> = { frontend: 'React and production interfac
   .tall i { font-style:normal; }
   .back { padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
   .back:hover { color:var(--text); }
-  [data-chosen] { margin-top:14px; }
-  .q .ask { margin-top:2px; }
-  .dots { display:flex; align-items:center; gap:6px; }
-  .dots i { width:6px; height:6px; border-radius:50%; background:var(--outline); opacity:.6; transition:background .2s, opacity .2s; }
-  .dots .on { background:var(--text); opacity:1; }
-  .q:not([hidden]) { animation:arrive .35s both; }
-  .q .ask { display:block; overflow-wrap:anywhere; }
-  form input:not([type=hidden]) { display:block; width:100%; height:48px; margin-top:14px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--option); color:var(--text); font:inherit; font-size:16px; }
-  form input:focus { outline:0; border-color:var(--text); }
-  form input[aria-invalid=true] { border-color:#f0603a; }
-  .tel { position:relative; display:block; }
-  .tel i { position:absolute; left:14px; line-height:48px; color:var(--faint); font-size:16px; font-style:normal; }
-  .tel input:not([type=hidden]) { padding-left:52px; }
-  .err { margin-top:4px; color:#ff8a66; font-size:13px; line-height:18px; }
-  .send { width:100%; height:46px; margin-top:14px; border:0; border-radius:14px; background:var(--text); color:var(--bg); font:inherit; font-size:15px; font-weight:500; cursor:pointer; }
-  .send:hover { background:var(--btn-hover); }
-  .note { margin-top:12px; color:var(--faint); font-size:13px; line-height:18px; }
   .notch :global(.dust) { position:absolute; width:3px; height:3px; background:#8a8a8a; pointer-events:none; }
 
   @media (min-width:768px) {
     .notch { left:50%; translate:-50% 0; }
   }
   @media (max-width:479px) { .pill { gap:8px; font-size:13px; } .faces img:last-child { display:none; } }
-  @media (prefers-reduced-motion:reduce) { .notch, .pill, .sheet { transition:none; } .step:not([hidden]), .q:not([hidden]) { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { .notch, .pill, .sheet { transition:none; } .step:not([hidden]) { animation:none; } }
 </style>

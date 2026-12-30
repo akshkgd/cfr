@@ -50,7 +50,8 @@ const home = Astro.url.pathname === '/' ? '' : '/';
       // ad या link से आए UTM पूरी visit तक याद रहते हैं, चाहे कोई किसी भी page पर उतरे
       try {
         const utm = [...new URLSearchParams(location.search)].filter(([k, v]) => /^utm_(source|medium|campaign|term|content)$/.test(k) && v);
-        if (utm.length) sessionStorage.setItem('ck-utm', JSON.stringify(Object.fromEntries(utm)));
+        // हमारे अपने बटनों के UTM (codekaro) ad वाले UTM को न मिटाएँ
+        if (utm.length && !utm.some(([k, v]) => k === 'utm_source' && v === 'codekaro')) sessionStorage.setItem('ck-utm', JSON.stringify(Object.fromEntries(utm)));
       } catch {}
 
       const menu = document.querySelector<HTMLButtonElement>('.menu');

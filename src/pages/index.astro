@@ -7,7 +7,7 @@ import Layout from '../components/Layout.astro';
 import Mentorships from '../components/Mentorships.astro';
 import PixelButton from '../components/PixelButton.astro';
 import SalarySlider from '../components/SalarySlider.astro';
-import { APPLY_URL } from '../data/site';
+import { applyUrl } from '../data/site';
 ---
 
 <Layout title="CodeKaro: 1-on-1 Developer Mentorship" description="1-on-1 mentorship in Frontend, Backend and GenAI with placement assistance.">
@@ -17,7 +17,7 @@ import { APPLY_URL } from '../data/site';
       <h1>Get the tech career you deserve faster with personalized mentorship</h1>
       <p>Learn 1-on-1 in Frontend, Backend or GenAI, get your work reviewed by a mentor, and prepare for interviews with placement assistance.</p>
       <div class="reach-actions">
-        <PixelButton href={APPLY_URL}>Book a 1-on-1 call <span aria-hidden="true">→</span></PixelButton>
+        <PixelButton href={applyUrl('home_page', 'hero')}>Book a 1-on-1 call <span aria-hidden="true">→</span></PixelButton>
         <a class="btn line" href="#feedback">Read student stories <span aria-hidden="true">→</span></a>
       </div>
     </div>
