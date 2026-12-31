@@ -1,12 +1,12 @@
 ---
 import Faq from '../components/Faq.astro';
-import Feedback from '../components/Feedback.astro';
 import HeroNotch from '../components/HeroNotch.astro';
-import HowItWorks from '../components/HowItWorks.astro';
 import Layout from '../components/Layout.astro';
 import Mentorships from '../components/Mentorships.astro';
 import PixelButton from '../components/PixelButton.astro';
 import SalarySlider from '../components/SalarySlider.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import StudentWall from '../components/StudentWall.astro';
 import { applyUrl } from '../data/site';
 ---
 
@@ -23,10 +23,11 @@ import { applyUrl } from '../data/site';
     </div>
   </section>
 
-  <HowItWorks />
+  {/* क्रम: कौन सी mentorship, आगे क्या होगा, सबूत, salary, बचे सवाल */}
   <Mentorships />
+  <HowItWorks />
 
-  <Feedback />
+  <StudentWall />
   <SalarySlider />
 
   <Faq />

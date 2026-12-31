@@ -55,10 +55,9 @@ import { details, programs } from '../data/site';
 </script>
 
 <style>
-  /* heading ऊपर वाले "How the mentorship works" जैसी */
-  #mentorships { padding-top:104px; }
+  /* heading "How the mentorship works" जैसी */
   .middle { text-align:center; margin-bottom:56px; }
-  .middle h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+  .middle h2 { font-family:var(--title); font-size:32px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
   .head.middle .lead { margin-top:8px; }
 
   .box { border:1px solid var(--line); }
@@ -75,7 +74,8 @@ import { details, programs } from '../data/site';
   .info { display:flex; flex-direction:column; min-width:0; background:var(--panel); }
   .name { padding:28px 24px 12px; }
   .name p { max-width:440px; margin-top:12px; font-size:18px; line-height:1.5; text-wrap:balance; }
-  h3 { font-family:var(--title); font-size:29px; font-weight:500; line-height:1.22; letter-spacing:-.025em; text-wrap:balance; }
+  /* bento कार्ड के title के बराबर */
+  h3 { font-family:var(--title); font-size:22px; font-weight:500; line-height:1.25; letter-spacing:-.025em; text-wrap:balance; }
   .row { margin-top:auto; padding:20px 24px 12px; }
   h4 { font-size:20px; font-weight:500; line-height:1.4; letter-spacing:-.015em; }
   .row p { max-width:440px; margin-top:6px; font-size:18px; line-height:1.5; text-wrap:balance; color:var(--muted); }
@@ -94,13 +94,12 @@ import { details, programs } from '../data/site';
     .art { order:0; height:auto; border-bottom:0; border-left:1px solid var(--line); }
   }
   @media (min-width:1024px) {
-    #mentorships { padding-top:144px; }
     .middle { margin-bottom:72px; }
     .middle h2 { font-size:var(--h2); }
     /* page की side लाइनों से सटा, FAQ जैसा */
     .box { margin-inline:-40px; border-inline:0; }
     .name { padding:40px 40px 20px; }
-    h3 { font-size:calc(var(--h3) + 4px); }
+    h3 { font-size:var(--h3-cell); }
     .info { min-height:480px; }
     .row { padding:20px 40px 12px; }
     .know { padding:20px 40px 40px; }

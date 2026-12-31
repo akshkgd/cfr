@@ -50,7 +50,7 @@ const hike = hikeFor(START);
     const [now, from, to, hike] = ['now', 'from', 'to', 'hike'].map((k) => calc.querySelector<HTMLElement>(`[data-${k}]`)!);
     const min = Number(input.min), max = Number(input.max);
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const GRIP = 14; // पट्टी के दोनों सिरों पर handle की जगह, CSS जैसी
+    const GRIP = 18; // पट्टी के दोनों सिरों पर handle की जगह, CSS जैसी
     let shown = input.valueAsNumber, [low, high] = packageFor(shown), frame = 0, last = 0, sayLater = 0;
 
     // पट्टी और दोनों रकम चुनी हुई value की ओर नरमी से बढ़ती हैं
@@ -111,9 +111,8 @@ const hike = hikeFor(START);
 </script>
 
 <style>
-  #salary { padding-top:104px; }
   .top { margin-bottom:40px; text-align:center; }
-  h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+  h2 { font-family:var(--title); font-size:32px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
   .top .lead { margin-top:8px; text-wrap:balance; }
 
   .calc { max-width:760px; margin-inline:auto; font-variant-numeric:tabular-nums; }
@@ -121,17 +120,17 @@ const hike = hikeFor(START);
   label, .what { font-size:16px; color:var(--muted); }
   .amount { font-size:20px; font-weight:500; letter-spacing:-.02em; color:var(--text); }
 
-  /* hero के बटन जैसे pixel: 3px का खाना + 1px की जगह */
-  .bar { --x:calc(7px + var(--p) * (100% - 14px)); position:relative; height:56px; margin-top:16px; border:1px solid var(--line); background:var(--track); cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
-  .bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 3px, var(--bg) 3px 4px), repeating-linear-gradient(0deg, transparent 0 3px, var(--bg) 3px 4px); pointer-events:none; }
-  .fill { position:absolute; inset:0 auto 0 0; width:var(--x); background:linear-gradient(90deg, var(--fill), var(--text)); }
-  .grip { position:absolute; z-index:1; top:50%; left:var(--x); width:6px; height:32px; margin:-16px 0 0 -3px; background:var(--text); box-shadow:0 0 0 4px var(--bg); transition:transform .2s cubic-bezier(.2, .8, .2, 1); pointer-events:none; }
-  .bar:hover .grip { transform:scaleY(1.2); }
+  /* दिखने में 8px की पतली पट्टी; पकड़ने की जगह 44px ही है, ताकि उँगली से आसानी से चले */
+  .bar { --x:calc(9px + var(--p) * (100% - 18px)); position:relative; height:44px; margin-top:2px; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+  .bar::before { content:""; position:absolute; inset:18px 0; background:var(--rule); }
+  .fill { position:absolute; inset:18px auto 18px 0; width:var(--x); background:var(--text); }
+  .grip { position:absolute; z-index:1; top:50%; left:var(--x); width:18px; height:18px; margin:-9px 0 0 -9px; background:var(--text); transition:transform .2s cubic-bezier(.2, .8, .2, 1); pointer-events:none; }
+  .bar:hover .grip { transform:scale(1.1); }
   .bar.held { cursor:grabbing; }
-  .bar.held .grip { transform:scale(1.35, 1.45); }
+  .bar.held .grip { transform:scale(1.2); }
   .bar input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; pointer-events:none; }
   .bar:not(.touched):has(:focus-visible) { outline:2px solid var(--text); outline-offset:3px; }
-  .ends { display:flex; justify-content:space-between; margin-top:8px; font-size:14px; color:var(--faint); }
+  .ends { display:flex; justify-content:space-between; margin-top:-4px; font-size:14px; color:var(--faint); }
 
   .next { display:grid; justify-items:center; gap:28px; margin-top:48px; text-align:center; }
   .sum { margin-top:8px; font-size:28px; font-weight:500; line-height:1.15; letter-spacing:-.035em; color:var(--text); }
@@ -140,11 +139,15 @@ const hike = hikeFor(START);
   .note { max-width:480px; margin:24px auto 0; text-align:center; font-size:14px; color:var(--faint); text-wrap:balance; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 
+  /* mobile पर बाकी page की तरह बाईं ओर */
+  @media (max-width:767px) {
+    .next { justify-items:start; text-align:left; }
+    .note { margin-inline:0; text-align:left; text-wrap:pretty; }
+  }
   @media (min-width:768px) {
     .sum { font-size:34px; }
   }
   @media (min-width:1024px) {
-    #salary { padding-top:144px; }
     .top { margin-bottom:48px; }
     h2 { font-size:var(--h2); }
   }

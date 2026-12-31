@@ -1,0 +1,45 @@
+---
+// home पर students की बातें: masonry grid। हर column में 3 कार्ड, अलग-अलग ऊँचाई के;
+// बची हुई जगह कार्डों में बँट जाती है, इसलिए सारे columns नीचे एक ही लाइन पर ख़त्म होते हैं
+import VoiceCard from './VoiceCard.astro';
+import { voices } from '../data/voices';
+
+const cols = [0, 3, 6].map((i) => voices.slice(i, i + 3));
+---
+
+<section class="wrap block" id="feedback">
+  <div class="head stack">
+    <h2>What our students say</h2>
+    <p class="lead">Real words from people who have learned with Codekaro.</p>
+  </div>
+  <div class="wall">
+    {cols.map((col) => <div class="col">{col.map((v) => <VoiceCard v={v} />)}</div>)}
+  </div>
+</section>
+
+<style is:global>
+  .wall { display:grid; gap:16px; }
+  .wall .col { display:flex; flex-direction:column; gap:16px; min-width:0; }
+
+  .voice { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; margin:0; padding:28px; border:1px solid var(--line); --dot:3px; background:var(--bg) var(--dither) 0 0 / calc(256 * var(--dot)) auto; image-rendering:pixelated; }
+  .voice img { image-rendering:auto; }
+  @media (min-resolution:2dppx) { .voice { --dot:2.5px; } }
+  .voice :is(blockquote, p) { font-size:16px; line-height:1.65; letter-spacing:0; color:var(--muted); text-wrap:pretty; overflow-wrap:anywhere; }
+  .voice .hike { margin-bottom:20px; color:var(--text); font-size:16px; font-weight:500; line-height:1.4; }
+  .voice .hike b { display:block; font-size:48px; font-weight:500; line-height:1.05; letter-spacing:-.04em; }
+  .voice figcaption { gap:12px; margin:auto 0 0; padding-top:32px; font-size:15px; }
+  .voice figcaption small { font-size:13px; }
+  .voice .avatar { width:44px; height:44px; }
+
+  /* tablet: 2 columns, और तीसरे column के कार्ड नीचे: एक पूरी चौड़ाई का, दो अगल-बगल */
+  @media (min-width:640px) {
+    .wall { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .wall .col:last-child { display:grid; grid-column:1 / -1; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .wall .col:last-child .voice:first-child { grid-column:1 / -1; }
+  }
+  @media (min-width:1024px) {
+    .wall { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .wall .col:last-child { display:flex; grid-column:auto; }
+    .voice { padding:32px; }
+  }
+</style>

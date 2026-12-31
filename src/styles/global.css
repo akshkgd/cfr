@@ -10,6 +10,7 @@
   --notch:#0b0b0b; --chip:#2e2e2e; --count:#2a2a2a; --option:#242424; --shadow:#000;
   --track:#1c1c1c; --fill:#3a3a3a; --day1:#f0905f; --day2:#86a8f5;
   --dither:url(/dither.webp);
+  --above:112px; /* हर section के ऊपर की जगह; laptop पर नीचे 156px */
 }
 * { box-sizing:border-box; margin:0; padding:0; }
 html { scroll-behavior:smooth; color-scheme:dark; }
@@ -38,7 +39,14 @@ footer a:hover { color:var(--text); }
 
 .lead { font-size:18px; margin-top:20px; }
 
-.block { padding-top:96px; scroll-margin-top:0; }
+.block { padding-top:var(--above); scroll-margin-top:0; }
+/* dither वाला section, बिना बॉक्स: page की side लाइनों तक। दो साथ हों तो बीच में एक line; ऊपर और नीचे के सिरे पर dither घुल जाता है */
+.band { --dot:3px; --in:var(--bg); --out:var(--bg); margin-inline:-20px; padding:var(--above) 20px; background:linear-gradient(var(--in), transparent 160px), linear-gradient(0deg, var(--out), transparent 160px), var(--bg) var(--dither) 0 0 / calc(256 * var(--dot)) auto; image-rendering:pixelated; }
+@media (min-resolution:2dppx) { .band { --dot:2.5px; } }
+@media (min-width:1024px) { .band { margin-inline:-40px; padding-inline:40px; } }
+section:has(> .band) + .block { padding-top:0; }
+section:has(> .band) + section > .band { --in:transparent; border-top:1px solid var(--line); }
+section:has(> .band):has(+ section > .band) > .band { --out:transparent; }
 .head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:20px; margin-bottom:40px; }
 .head.stack { display:block; }
 .head.stack .lead { margin-top:12px; }
@@ -103,7 +111,6 @@ footer { border-top:1px solid var(--line); }
 /* लैपटॉप पर छोटी हेडिंग, बड़े मॉनिटर (1600px+) पर पूरा साइज़ */
 @media (min-width:1024px) and (max-width:1599px) { h1 { font-size:64px; } h2 { font-size:30px; } }
 @media (max-width:767px) {
-  .block { padding-top:88px; }
 }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 
@@ -111,9 +118,9 @@ footer { border-top:1px solid var(--line); }
 
 /* सारी headings के size, laptop और monitor के लिए यहीं से बदलें (छोटी screen के size हर section में हैं) */
 @media (min-width:1024px) {
-  :root { --h1:42px; --h2:36px; --h2-faq:30px; --h3:28px; --h3-cell:22px; }
+  :root { --above:156px; --h1:42px; --h2:32px; --h2-faq:28px; --h3:28px; --h3-cell:22px; }
 }
-@media (min-width:1600px) { :root { --h1:45px; --h2:38px; --h2-faq:32px; --h3:30px; } }
+@media (min-width:1600px) { :root { --h1:45px; --h2:34px; --h2-faq:30px; --h3:30px; } }
 
 /* Navbar और हीरो: एक पतला frame, text बीच में, पीछे वही dither जो testimonial और bento के cards में है (public/dither.webp)। frame का अंदरूनी हिस्सा .wrap के बराबर है */
 .frame { width:100%; margin-inline:auto; padding-inline:20px; border-bottom:1px solid var(--line); }
@@ -169,11 +176,11 @@ footer { border-top:1px solid var(--line); }
 
 /* Testimonials की heading "Choose your mentorship" जैसी */
 :root #feedback .head { margin-bottom:56px; text-align:center; }
-:root #feedback h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+:root #feedback h2 { font-family:var(--title); font-size:32px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
 :root #feedback .lead { margin-top:8px; text-wrap:balance; }
 @media (min-width:1024px) { :root #feedback .head { margin-bottom:72px; } :root #feedback h2 { font-size:var(--h2); } }
 /* "How the mentorship works" वाली heading जैसी */
-:root .faq h2 { font-family:var(--title); font-size:34px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+:root .faq h2 { font-family:var(--title); font-size:32px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
 @media (min-width:1024px) { :root .faq h2 { font-size:var(--h2-faq); } }
 .reach h1 { font-family:var(--title); font-weight:500; letter-spacing:-.03em; line-height:1.14; }
 
@@ -184,9 +191,8 @@ footer { border-top:1px solid var(--line); }
   :root main :is(.middle, .title, #feedback .head, #salary .top) { text-align:left; }
   :root main :is(.middle, .title, #feedback .head, #salary .top) .lead { margin-inline:0; }
   /* मोबाइल के title size; laptop के ऊपर --h1, --h2 में हैं */
-  :root main :is(.middle, .title, #feedback .head, #salary .top, .faq) h2 { font-size:28px; }
+  :root main :is(.middle, .title, #feedback .head, #salary .top, .faq) h2 { font-size:26px; }
   :root main h1 { font-size:clamp(28px, 8.4vw, 40px); }
-  :root main #mentorships h3 { font-size:24px; }
   .reach h1 + p { margin-inline:0; }
   .reach-actions { justify-content:flex-start; }
   /* FAQ डिब्बे जैसा न लगे: स्क्रीन के दोनों किनारों तक, side border नहीं; text बाकी page की सीध में */

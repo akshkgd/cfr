@@ -32,7 +32,7 @@ const sentences = (quote: string) => {
         {f.thumb && (
           <a class="thumb" href={f.video || undefined} target="_blank" rel="noopener">
             <img src={`/stories/${f.thumb}.webp`} alt={f.alt} width="640" height="360" loading="lazy" />
-            <span class="play" aria-hidden="true" />
+            {f.video && <span class="play" aria-hidden="true" />}
           </a>
         )}
         {f.from && (

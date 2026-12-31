@@ -1,0 +1,65 @@
+---
+// home पर mentorship 3 steps में; पूरी जानकारी वाला bento (HowItWorks) course page पर है।
+// ढाँचा और तीर पुराने codekaro.in/join-fsd page से
+import PixelButton from './PixelButton.astro';
+import { applyUrl } from '../data/site';
+
+// हर text 2 लाइन में आना चाहिए, इसलिए करीब 60 अक्षर तक रखें
+const steps = [
+  { name: 'Apply', text: 'Book a 1-on-1 call and find out if the mentorship fits you.' },
+  { name: 'Upskill', text: 'Follow your customized curriculum and build scalable projects.' },
+  { name: 'Get hired', text: 'Do well in mock interviews and we refer you when a role opens.' },
+];
+const arrow = ['m50.55 16.03-2.12-.364-2.132-.322a19 19 0 0 0-2.277-.228c-2.03-.053-4.064-.037-6.095-.006l-6.087.133c-2.496.07-16.993.13-19.483.26-1.246.048-2.488.14-3.732.208-1.24.099-2.484.175-3.718.302-.757.041-1.516.014-2.269-.08a2.12 2.12 0 0 1-1.617-1.19c-.547-.949-.268-2.066.736-2.442a5.9 5.9 0 0 1 2.03-.328 66 66 0 0 0 9.308-.793c.845-.197 13.713-.27 14.579-.214 2.673.367 5.344.055 8.009.27.989.075 1.98.112 2.972.157a60 60 0 0 1 2.973.16c3.528.283 7.042.699 10.542 1.209a6.7 6.7 0 0 1 3.735 1.658c.484.45.318 1.364-.322 1.493-.908.171-1.83.262-2.753.27a20 20 0 0 1-2.266-.216z', 'M42.89 18.633a54 54 0 0 1 4.07-2.17c.745-.35 1.5-.687 2.246-1.054a23.5 23.5 0 0 1 4.07-1.638 16.8 16.8 0 0 1 4.544-.685l-1.176 3.802a113 113 0 0 1-3.788-2.325c-4.359-2.807-8.55-5.872-12.621-9.08a11.3 11.3 0 0 1-1.64-1.703 2.11 2.11 0 0 1-.311-2.016C38.586.714 39.603.151 40.56.598c.612.305 1.17.706 1.655 1.188a37 37 0 0 0 7.493 5.462c.75.417 1.568.792 2.167 1.38 1.921 1.878 4.302 3.122 6.442 4.697l.401.292.176.128a1.78 1.78 0 0 1-1.209 3.212c-1.561-.142-3.183.199-4.786.668-3.145.927-6.196 2.642-9.12 4.559a7.5 7.5 0 0 1-3.87 1.373c-.669.023-1.202-.737-.82-1.288a13.6 13.6 0 0 1 1.884-2.165q.919-.782 1.946-1.415z'];
+---
+
+<section class="wrap" id="how">
+  <div class="band">
+    <div class="head stack middle">
+      <h2>How the mentorship works</h2>
+    </div>
+    <ol>
+      {steps.map((s, i) => (
+        <li>
+          {i > 0 && <svg viewBox="0 0 60 24" width="60" height="24" fill="currentColor" aria-hidden="true">{arrow.map((d) => <path d={d} />)}</svg>}
+          <span class="num" aria-hidden="true">{i + 1}</span>
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="go"><PixelButton href={applyUrl('home_page', 'steps')}>Book a 1-on-1 call <span aria-hidden="true">→</span></PixelButton></div>
+  </div>
+</section>
+
+<style>
+  .middle { text-align:center; margin-bottom:24px; }
+  .middle h2 { font-family:var(--title); font-size:32px; font-weight:500; letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
+  ol { display:grid; gap:24px; list-style:none; }
+  li { position:relative; }
+  .go { margin-top:48px; }
+  /* hero के बटन जितना */
+  .go :global(.btn) { justify-content:center; gap:10px; height:44px; padding-inline:28px; font-size:15px; font-weight:500; }
+  /* बड़ा नंबर ऊपर हल्का दिखता है, नीचे घुल जाता है; नाम उसके निचले हिस्से पर चढ़ता है */
+  .num { display:block; height:118px; background:linear-gradient(rgb(255 255 255 / .26), transparent 88%); background-clip:text; -webkit-background-clip:text; color:transparent; font-size:150px; font-weight:700; line-height:1; letter-spacing:-.04em; user-select:none; -webkit-user-select:none; }
+  li > svg { display:none; position:absolute; color:var(--outline); }
+  h3 { position:relative; font-size:22px; line-height:1.25; letter-spacing:-.025em; }
+  li p { max-width:320px; margin-top:8px; font-size:16px; line-height:1.55; text-wrap:balance; }
+
+  @media (min-width:768px) {
+    ol { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; text-align:center; }
+    .go { margin-top:64px; text-align:center; }
+    li p { margin-inline:auto; font-size:15px; }
+    /* तीर दो steps के ठीक बीच में */
+    li > svg { display:block; top:68px; left:-8px; transform:translateX(-50%); }
+  }
+  @media (min-width:1024px) {
+    .middle h2 { font-size:var(--h2); }
+    ol { gap:64px; }
+    li > svg { left:-32px; }
+    .num { height:150px; font-size:190px; }
+    li > svg { top:88px; }
+    h3 { font-size:var(--h3-cell); }
+    li p { font-size:16px; }
+  }
+</style>
